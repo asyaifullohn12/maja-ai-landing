@@ -215,9 +215,7 @@ onBeforeUnmount(() => {
         >
       </nav>
       <div class="head-actions">
-        <a v-if="scrolled" class="nav-back-top" href="#top" aria-label="Kembali ke atas" title="Kembali ke atas" @click="open = false">
-          <ArrowUp :size="17" aria-hidden="true" />
-        </a>
+
         <a class="request" :href="access">Ajukan Akses</a
         ><a class="head-login" :href="login"
           >Masuk <ArrowUpRight :size="16" /></a
