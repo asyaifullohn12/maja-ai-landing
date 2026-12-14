@@ -33,3 +33,29 @@ Untuk mengganti beranda pada domain majaai.co.id, arahkan rute halaman utama ke 
 - src/style.css mengatur palet, layout, breakpoint, fokus, serta reduced motion.
 
 Logo berasal dari [aset resmi AI MAJA](https://majaai.co.id/login/maja-ai-logo.png). Foto latar langit disimpan lokal dari [Unsplash](https://images.unsplash.com/photo-1534088568595-a066f410bcda). Lisensi font dan ikon tersedia di public/licenses/. Ringkasan audit dan verifikasi ada di AUDIT.md.
+
+## Situs live dan pembaruan berkala
+
+Situs publik tersedia di https://maja-ai-landing.vercel.app/.
+Repository privat tersedia di https://github.com/asyaifullohn12/maja-ai-landing.
+Vercel membangun branch main menggunakan npm ci dan npm run build.
+
+Untuk pembaruan cepat, buka file di GitHub, pilih Edit, lalu commit ke main. Vercel akan menjalankan deployment otomatis.
+
+Untuk pembaruan dari laptop, gunakan folder Desktop/maja-ai. Autentikasikan Git dengan akun GitHub yang mempunyai akses repository menggunakan credential manager atau GitHub Desktop, kemudian jalankan perintah berikut dari folder proyek.
+
+```sh
+git pull --ff-only
+npm run dev
+```
+
+Setelah mengedit dan memeriksa hasil lokal, publikasikan pembaruan dengan perintah berikut.
+
+```sh
+npm run build
+git add src public index.html package.json package-lock.json vite.config.js vercel.json
+git commit -m "Update landing page"
+git push origin main
+```
+
+Pantau hasil build melalui https://vercel.com/syain/maja-ai-landing. Perubahan file lokal akan tayang setelah didorong ke GitHub dan deployment berhasil.
