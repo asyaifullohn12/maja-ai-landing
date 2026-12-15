@@ -4,6 +4,12 @@ import { PanelsTopLeft } from "lucide-vue-next";
 import SectionTitle from "./SectionTitle.vue";
 const selected = defineModel({ type: Number, default: 0 });
 const tabs = ref([]);
+const trendValues = [2.6, 2.8, 2.9, 3.1, 3.4];
+const trendPoints = trendValues.map((value, i) => ({
+  x: 50 + i * 80,
+  y: 140 - (value - 2) * 60,
+}));
+const trendPath = "M" + trendPoints.map(({ x, y }) => x + " " + y).join("L");
 const panels = [
   {
     name: "Kominfo",
@@ -147,12 +153,12 @@ async function changeTab(e, index) {
           :aria-labelledby="'tab-' + i"
         >
           <div class="metrics">
-            <div class="lift-card" v-for="[k, v] in p.metrics" :key="k">
+            <div v-for="[k, v] in p.metrics" :key="k">
               <small>{{ k }}</small><strong>{{ v }}</strong>
             </div>
           </div>
           <div class="dash-body">
-            <article class="lift-card">
+            <article>
               <h3>{{ p.chart }}</h3>
               <div v-for="[k, v] in p.bars" :key="k" class="bar-row">
                 <div>
@@ -167,36 +173,28 @@ async function changeTab(e, index) {
               </div>
               <template v-if="i === 2"
                 ><svg
-                  viewBox="0 0 350 110"
+                  viewBox="0 0 390 168"
                   class="trend"
                   role="img"
-                  aria-label="Maturity naik dari 2,6 ke 3,4 dalam lima periode"
+                  aria-label="Tren Maturity Daerah dalam lima periode, dari 2,6 ke 3,4 (data contoh)"
                 >
-                  <g fill="currentColor" font-size="9">
-                    <text x="0" y="12">4,0</text>
-                    <text x="0" y="48">3,0</text>
-                    <text x="0" y="83">2,0</text>
-                    <text x="322" y="18">3,4</text>
-                    <text
-                      v-for="n in 5"
-                      :key="n"
-                      :x="10 + (n - 1) * 80"
-                      y="107"
-                    >
-                      P{{ n }}
-                    </text>
+                  <g v-for="(value, index) in ['4,0', '3,0', '2,0']" :key="value"
+                    :transform="'translate(0 ' + (20 + index * 60) + ')'">
+                    <line x1="44" x2="382" stroke="var(--line)" />
+                    <text x="36" y="4" text-anchor="end" fill="var(--sub)" font-size="13">{{ value }}</text>
                   </g>
-                  <path
-                    d="M8 86L90 72L175 65L258 51L342 29"
-                    fill="none"
-                    stroke="#0f55b5"
-                    stroke-width="4"
-                  />
+                  <path :d="trendPath + 'V140H50Z'" fill="var(--tint)" />
+                  <path :d="trendPath" fill="none" stroke="var(--blue)" stroke-width="3"/>
+                  <g v-for="({ x, y }, i) in trendPoints" :key="i" :transform="'translate(' + x + ' 0)'">
+                    <circle :cy="y" :r="i === 4 ? 7 : 4.5" fill="var(--blue)" stroke="white" stroke-width="1.5"/>
+                    <text y="162" text-anchor="middle" fill="var(--sub)" font-size="13">P{{ i + 1 }}</text>
+                  </g>
+                  <text x="370" y="40" text-anchor="middle" fill="var(--deep)" font-size="14" font-weight="600">3,4</text>
                 </svg>
                 <p>Lima periode penilaian terakhir, data contoh.</p></template
               >
             </article>
-            <article class="lift-card">
+            <article>
               <h3>{{ p.list }}</h3>
               <div v-for="[k, v] in p.rows" :key="k" class="status-row">
                 {{ k }}<b>{{ v }}</b>

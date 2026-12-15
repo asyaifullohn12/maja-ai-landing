@@ -890,15 +890,7 @@ thead {
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
-.trend {
-  width: 100%;
-  background: repeating-linear-gradient(
-    to bottom,
-    white,
-    white 31px,
-    var(--line) 32px
-  );
-}
+.trend { width: 100%; }
 .closing {
   isolation: isolate;
   position: relative;

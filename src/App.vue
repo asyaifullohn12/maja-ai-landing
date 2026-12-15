@@ -33,6 +33,7 @@ import {
 import ScrollLayer from "./ScrollLayer.vue";
 import PullRefresh from "./PullRefresh.vue";
 import HeaderActions from "./HeaderActions.vue";
+import MaturityChart from "./MaturityChart.vue";
 import Hero from "./Hero.vue";
 import Dashboard from "./Dashboard.vue";
 import SectionTitle from "./SectionTitle.vue";
@@ -315,8 +316,7 @@ onBeforeUnmount(() => {
             accent="Platform Ini"
             intro="Tujuan akhirnya satu: Maturity Level Pemerintahan Digital daerah naik dan dapat dibuktikan."
           />
-            <img class="maturity-chart" src="./assets/maturity.svg" width="360" height="212"
-              alt="Ilustrasi Maturity Level yang naik dari Level 1 ke Level 5" />
+            <MaturityChart />
           </div>
           <div>
             <ol class="goal-list">
