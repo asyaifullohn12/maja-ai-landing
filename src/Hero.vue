@@ -35,12 +35,12 @@ const indicators = [
       >
       <h1 id="hero-title">Pantau Kematangan<br />Digital Daerah Anda</h1>
       <p>
-        Satukan dokumen, ukur capaian pemerintahan digital (Pemdi), dan tentukan prioritas perbaikan
+        Satukan dokumen, ukur capaian Pemdi, dan temukan prioritas perbaikan
         bersama AI MAJA.
       </p>
       <div class="actions">
         <a class="btn dark" :href="login">Masuk ke Platform <ArrowUpRight /></a
-        ><a class="btn white" href="#dashboard">Lihat Contoh Dasbor</a>
+        ><a class="btn white" href="#dashboard">Lihat Contoh Dashboard</a>
       </div>
     </div>
     <div class="showcase" aria-hidden="true">
@@ -50,7 +50,7 @@ const indicators = [
           <small>Sumber Data</small>
           <h3>Dokumen Perencanaan</h3>
           <div
-            v-for="d in ['RPJMD', 'Rencana Strategis', 'Rencana Kerja']"
+            v-for="d in ['RPJMD Daerah', 'Rencana Strategis', 'Rencana Kerja']"
             :key="d"
             class="doc"
           >
@@ -61,14 +61,14 @@ const indicators = [
       <div class="stack middle">
         <div class="face gauge-face">
           <div class="card-cap">
-            <span><Gauge /> Kematangan Digital</span><small>Ilustrasi</small>
+            <span><Gauge /> Maturity Daerah</span><small>Ilustrasi</small>
           </div>
           <div class="gauge">
             <div class="gauge-track"></div>
             <div class="needle"></div>
             <div class="gauge-num">3,4 <small>/ 5</small></div>
           </div>
-          <div class="scale"><span>Tingkat 1</span><span>Tingkat 5</span></div>
+          <div class="scale"><span>Level 1</span><span>Level 5</span></div>
           <div v-for="[name, value] in indicators" :key="name" class="bar-row">
             <div>
               {{ name }} <b>{{ value }}%</b>
@@ -80,7 +80,7 @@ const indicators = [
       <div class="stack side">
         <div class="mini"><Activity /> Governance Intelligence</div>
         <div class="face">
-          <small>Kecerdasan Buatan</small>
+          <small>Kecerdasan AI</small>
           <h3>Sintesis Perencanaan</h3>
           <div class="ai-note">
             <Sparkles />

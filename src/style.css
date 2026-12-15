@@ -1554,7 +1554,7 @@ thead {
 @media(max-width:650px) {
   .agent-grid article { grid-row: auto; grid-template-rows: auto; }
 }
-@media(max-width:420px) {
+@media (max-width: 420px), (min-width: 651px) and (max-width: 720px) {
   .agent-grid .agent-io { grid-template-columns: 1fr; }
   .agent-io > div + div { border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
 }
