@@ -37,12 +37,12 @@ Logo berasal dari [aset resmi AI MAJA](https://majaai.co.id/login/maja-ai-logo.p
 ## Situs live dan pembaruan berkala
 
 Situs publik tersedia di https://maja-ai-landing.vercel.app/.
-Repository privat tersedia di https://github.com/asyaifullohn12/maja-ai-landing.
+Kode sumber tersedia di [repositori publik MAJA AI](https://github.com/asyaifullohn12/maja-ai-landing).
 Vercel membangun branch main menggunakan npm ci dan npm run build.
 
-Untuk pembaruan cepat, buka file di GitHub, pilih Edit, lalu commit ke main. Vercel akan menjalankan deployment otomatis.
+Jika memiliki akses tulis, buka file di GitHub, pilih Edit, lalu commit ke main. Vercel akan menjalankan deployment otomatis.
 
-Untuk pembaruan dari laptop, gunakan folder Desktop/maja-ai. Autentikasikan Git dengan akun GitHub yang mempunyai akses repository menggunakan credential manager atau GitHub Desktop, kemudian jalankan perintah berikut dari folder proyek.
+Untuk pembaruan dari laptop, gunakan folder Desktop/maja-ai. Autentikasikan Git dengan akun GitHub yang memiliki akses tulis ke repositori menggunakan credential manager atau GitHub Desktop, kemudian jalankan perintah berikut dari folder proyek.
 
 ```sh
 git pull --ff-only
