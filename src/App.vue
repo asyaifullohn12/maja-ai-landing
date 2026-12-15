@@ -3,7 +3,6 @@ import { computed, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
 import {
   Menu,
   X,
-  ArrowUpRight,
   ArrowUp,
   Layers,
   Users,
@@ -31,6 +30,7 @@ import {
   ecosystem,
 } from "./content";
 import ScrollLayer from "./ScrollLayer.vue";
+import HeaderActions from "./HeaderActions.vue";
 import Hero from "./Hero.vue";
 import Dashboard from "./Dashboard.vue";
 import SectionTitle from "./SectionTitle.vue";
@@ -141,7 +141,7 @@ function jump(id) {
   nextTick(() => document.getElementById(id)?.focus({ preventScroll: true }));
 }
 function resize() {
-  if (window.innerWidth >= 1000) open.value = false;
+  if (open.value && !trigger.value?.getClientRects().length) open.value = false;
   scheduleUpdate();
 }
 onMounted(() => {
@@ -214,23 +214,17 @@ onBeforeUnmount(() => {
           >{{ title }}</a
         >
       </nav>
-      <div class="head-actions">
-
-        <a class="request" :href="access">Ajukan Akses</a
-        ><a class="head-login" :href="login"
-          >Masuk <ArrowUpRight :size="16" /></a
-        ><button
-          ref="trigger"
-          class="menu"
-          :aria-expanded="open"
-          aria-controls="mobile-nav"
-          @click="open = !open"
-        >
-          <component :is="open ? X : Menu" :size="18" />{{
-            open ? "Tutup" : "Menu"
-          }}
-        </button>
-      </div>
+      <HeaderActions />
+      <button
+        ref="trigger"
+        class="menu"
+        :aria-expanded="open"
+        aria-controls="mobile-nav"
+        @click="open = !open"
+      >
+        <component :is="open ? X : Menu" :size="18" />
+        {{ open ? "Tutup" : "Menu" }}
+      </button>
     </div>
     <nav v-show="open" id="mobile-nav" aria-label="Navigasi seluler">
       <a
@@ -239,8 +233,8 @@ onBeforeUnmount(() => {
         :href="'#' + id"
         :aria-current="current === id ? 'location' : undefined"
         @click="jump(id)"
-        >{{ title }}</a><a class="access-action" :href="access">Ajukan Akses</a
-      ><a :href="login">Masuk ke platform <ArrowUpRight :size="18" /></a>
+      >{{ title }}</a>
+      <HeaderActions />
     </nav>
   </header>
   <a v-if="scrolled" class="floating-back-top" href="#top" aria-label="Kembali ke atas" title="Kembali ke atas">
