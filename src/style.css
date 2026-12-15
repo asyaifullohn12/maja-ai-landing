@@ -666,8 +666,7 @@ header.scrolled .request:hover, #mobile-nav .request:hover { background: var(--t
   padding-top: 22px;
 }
 .benefits h3,
-.pipeline h3,
-.module-grid h3 {
+.pipeline h3 {
   margin: 14px 0 8px;
 }
 .benefits p,
@@ -1444,8 +1443,39 @@ thead {
   .access-roles span { transition: color .18s, background-color .18s; }
 }
 
-.module-grid article { display: flex; flex-direction: column; align-items: flex-start; }
-.module-grid .module-tags { margin: auto 0 0; padding-top: 16px; gap: 5px; }
+#fitur .section-title h2 { max-width: 19ch; margin-inline: auto; }
+#fitur .section-title p {
+  max-width: 50ch;
+  text-wrap: balance;
+  line-height: 1.55;
+}
+.module-grid article {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  row-gap: 0;
+  min-width: 0;
+}
+.module-grid article > svg { margin-top: 1px; }
+.module-grid h3 {
+  font-size: clamp(1.2rem, 1.8vw, 1.375rem);
+  line-height: 1.22;
+  margin: 0 0 14px;
+}
+.module-grid p, .module-grid .module-tags { grid-column: 1 / -1; }
+.module-grid p {
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.module-grid .module-tags { margin: 18px 0 0; gap: 5px; }
+@media (max-width: 650px) {
+  #fitur .section-title h2 { font-size: clamp(1.85rem, 9vw, 2.3rem); }
+  .module-grid article { grid-row: auto; grid-template-rows: auto; }
+  .module-grid h3 { margin-bottom: 10px; }
+}
 .module-grid .module-tags li { color: var(--deep); background: var(--pale); border-color: var(--line); }
 @media (min-width: 1024px) {
   .module-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -1494,6 +1524,12 @@ thead {
 .window-lights i { width: 10px; height: 10px; border-radius: 50%; background: #f1675d; box-shadow: inset 0 0 0 1px #0001; }
 .window-lights i:nth-child(2) { background: #efb844; }
 .window-lights i:nth-child(3) { background: #53b770; }
+.matrix .window-title strong {
+  font-weight: 650;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.matrix .window-note { margin: 0 0 14px; line-height: 1.5; text-wrap: pretty; }
 .window-title .disclosure { margin-left: auto; }
 .matrix > .access-window { display: grid; grid-template-columns: 195px minmax(0, 1fr); overflow: visible; }
 .access-window .access-roles {
