@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { ref, onMounted, onBeforeUnmount, nextTick } from "vue";
 import {
   Menu,
   X,
@@ -12,6 +12,7 @@ import {
   Waypoints,
   LayoutGrid,
   ChevronDown,
+  Clock3,
   Check,
   Files,
   BookOpen,
@@ -57,58 +58,7 @@ let featureObserver;
 let landmarks = [];
 let frame = 0;
 const readingStep = ref(0);
-const goalList = ref(null);
-const hoveredGoal = ref(null);
-const selectedGoal = ref(null);
-const displayedGoal = computed(() => hoveredGoal.value ?? selectedGoal.value);
-
-function selectGoal(index) {
-  cancelGoalScroll();
-  hoveredGoal.value = null;
-  selectedGoal.value = index;
-}
-
-function previewGoal(event, index) {
-  if (event.pointerType === "mouse" && !goalScrolling) hoveredGoal.value = index;
-}
 let pipelineSteps = [];
-let goalScrollFrame = 0;
-let goalScrolling = false;
-
-function cancelGoalScroll() {
-  if (!goalScrolling) return;
-  cancelAnimationFrame(goalScrollFrame);
-  goalScrolling = false;
-  scheduleUpdate();
-}
-
-function chooseGoal(event, index) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  cancelGoalScroll();
-  const row = goalList.value.children[index];
-  const from = window.scrollY;
-  const to = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight,
-    from + row.getBoundingClientRect().top - innerHeight * .52 + 10));
-  const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 :
-    Math.min(340, 150 + Math.abs(to - from) * .22);
-  const start = performance.now();
-  hoveredGoal.value = null;
-  selectedGoal.value = index;
-  goalScrolling = true;
-  if (location.hash !== "#" + row.id) history.pushState(null, "", "#" + row.id);
-  function move(now) {
-    const progress = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
-    window.scrollTo({ top: from + (to - from) * (1 - (1 - progress) ** 3), behavior: "instant" });
-    if (progress < 1) goalScrollFrame = requestAnimationFrame(move);
-    else {
-      goalScrolling = false;
-      if (event.detail === 0) row.querySelector(".goal-choice").focus({ preventScroll: true });
-      scheduleUpdate();
-    }
-  }
-  move(start);
-}
 
 function update() {
   frame = 0;
@@ -146,9 +96,6 @@ function resize() {
   scheduleUpdate();
 }
 onMounted(() => {
-  for (const type of ["wheel", "touchstart", "pointerdown", "keydown", "popstate", "resize"]) {
-    window.addEventListener(type, cancelGoalScroll, { passive: true });
-  }
   flowObserver = new IntersectionObserver(([entry]) => { flowVisible.value = entry.isIntersecting; });
   flowObserver.observe(flowDiagram.value);
   featureObserver = new IntersectionObserver(entries => {
@@ -174,10 +121,6 @@ onMounted(() => {
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
 onBeforeUnmount(() => {
-  cancelGoalScroll();
-  for (const type of ["wheel", "touchstart", "pointerdown", "keydown", "popstate", "resize"]) {
-    window.removeEventListener(type, cancelGoalScroll);
-  }
   flowObserver?.disconnect();
   featureObserver?.disconnect();
   cancelAnimationFrame(frame);
@@ -372,16 +315,15 @@ onBeforeUnmount(() => {
             accent="Platform Ini"
             intro="Tujuan akhirnya satu: Maturity Level Pemerintahan Digital daerah naik dan dapat dibuktikan."
           />
-            <ol class="maturity-stairs" aria-label="Pilih level untuk menyorot poin tujuan">
-              <li v-for="level in 5" :key="level" :style="{ '--level': level }" :class="{ lit: level <= (displayedGoal ?? -1) + 1 }" :aria-current="level === (displayedGoal ?? -1) + 1 ? 'step' : undefined"><button type="button" @click="selectGoal(level - 1)" :aria-label="'L'+level+' — '+goals[level-1][0]" :aria-current="level === (displayedGoal ?? -1) + 1 ? 'step' : undefined">L{{ level }}</button></li>
-            </ol>
+            <img class="maturity-chart" src="./assets/maturity.svg" width="360" height="212"
+              alt="Ilustrasi Maturity Level yang naik dari Level 1 ke Level 5" />
           </div>
           <div>
-            <ol ref="goalList" class="goal-list" @pointerleave="hoveredGoal = null">
-              <li v-for="([title, by], index) in goals" :key="title" :id="'tujuan-l'+(index+1)" tabindex="-1" @pointermove="previewGoal($event, index)" :aria-current="index === displayedGoal ? 'step' : undefined">
-                <Check />
+            <ol class="goal-list">
+              <li v-for="([title, by], index) in goals" :key="title" :id="'tujuan-l'+(index+1)">
+                <Check aria-hidden="true" />
                 <div>
-                  <h3><a class="goal-choice" :href="'#tujuan-l'+(index+1)" @click="chooseGoal($event, index)">{{ title }}</a></h3>
+                  <h3>{{ title }}</h3>
                   <small class="goal-support"><span>Penopang</span> {{ by }}</small>
                 </div>
               </li>
@@ -402,13 +344,18 @@ onBeforeUnmount(() => {
         <div class="agent-grid">
           <article class="lift-card"
             v-for="(
-              [icon, title, description, input, output, label, status], i
+              [icon, title, description, input, output, label, status, developmentNote], i
             ) in agents"
             :key="title"
+            :class="{ developing: developmentNote }"
           >
             <div class="agent-cap">
-              <div class="agent-identity"><span class="tile"><component :is="icon" aria-hidden="true" /></span><small>{{ label }}</small></div>
-              <small :class="{ state: i === 1 }">{{ status }}</small>
+              <span class="tile"><component :is="icon" aria-hidden="true" /></span>
+              <small class="agent-category">{{ label }}</small>
+              <small class="agent-status">
+                <Clock3 v-if="developmentNote" :size="14" aria-hidden="true" />
+                {{ status }}
+              </small>
             </div>
             <h3 class="agent-name">{{ title }}</h3>
             <p>{{ description }}</p>
@@ -421,7 +368,7 @@ onBeforeUnmount(() => {
                   <div><dt>Masuk</dt><dd>{{ input }}</dd></div>
                   <div><dt>Keluar</dt><dd>{{ output }}</dd></div>
                 </dl>
-                <p v-if="i === 1" class="development-note">Sedang dalam pengembangan dan akan tersedia pada rilis berikutnya.</p></div>
+                <p v-if="developmentNote" class="development-note">{{ developmentNote }}</p></div>
               </div>
             </div>
           </article>

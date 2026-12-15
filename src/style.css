@@ -455,7 +455,6 @@ header.scrolled .request:hover, #mobile-nav .request:hover { background: var(--t
 .scale,
 .bar-row > div,
 .dash-top,
-.agent-cap,
 .status-row {
   display: flex;
   justify-content: space-between;
@@ -783,9 +782,6 @@ thead {
 .goal-list h3 {
   font-size: 1.12rem;
   margin-bottom: 4px;
-}
-.agent-cap {
-  margin-bottom: 18px;
 }
 .agent-grid dl {
   display: grid;
@@ -1526,13 +1522,40 @@ thead {
 }
 
 .agent-grid article { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 14px; }
-.agent-cap { margin-bottom: 0; }
-.agent-identity { display: flex; align-items: center; gap: 9px; }
-.agent-cap { flex-wrap: wrap; }
-.agent-cap small { color: var(--sub); font-size: .75rem; line-height: 1.45; }
-.agent-cap .state { color: #754700; }
-.agent-name { font-size: clamp(1.3rem, 1.8vw, 1.65rem); line-height: 1.18; text-align: left; letter-spacing: -.025em; }
-.agent-grid article > p { max-width: 57ch; font-size: 1rem; line-height: 1.65; }
+#kecerdasan .section-title p { max-width: 530px; text-wrap: pretty; }
+.agent-cap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 9px;
+  align-content: center;
+  justify-items: start;
+}
+.agent-cap .tile { grid-row: span 2; align-self: center; width: 38px; height: 38px; }
+.agent-cap small { color: var(--sub); font-size: .75rem; line-height: 1.4; }
+.agent-cap .agent-category { color: var(--ink); font-size: .84rem; }
+.agent-cap .agent-status { font-weight: 500; }
+.agent-grid .developing {
+  background: #f1f3f6;
+  border-color: #cdd4dd;
+  --tint: #e0e5eb;
+  --pale: #fff;
+  --line: #cdd4dd;
+  --card-highlight: 0 7px 16px -10px #33415552;
+}
+.developing .tile { color: #475569; }
+.developing .agent-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: .71rem;
+  font-weight: 600;
+  border-radius: 12px;
+  background: #fff2d6;
+  color: #754700;
+}
+.agent-name { font-size: clamp(1.3rem, 2vw, 1.5rem); line-height: 1.2; text-align: left; letter-spacing: -.025em; }
+.agent-grid article > p { max-width: 57ch; font-size: .96rem; line-height: 1.58; text-wrap: pretty; }
 .agent-grid .agent-io dt { font-size: .875rem; font-weight: 600; line-height: 1.4; letter-spacing: normal; color: var(--ink); }
 .agent-grid .agent-io dd { font-size: .94rem; line-height: 1.6; color: var(--sub); }
 .agent-disclosure { border-top: 1px solid var(--line); }
@@ -1568,8 +1591,7 @@ thead {
     min-width: 0;
     padding: clamp(16px, 1.6vw, 24px);
   }
-  #kecerdasan .agent-cap { align-content: start; align-items: center; }
-  #kecerdasan .agent-name { align-self: start; }
+  #kecerdasan .agent-name { align-self: start; max-width: 7.5em; }
   #kecerdasan .agent-io { grid-template-columns: 1fr; }
   #kecerdasan .agent-io > div + div {
     border-left: 0;
@@ -1595,106 +1617,15 @@ thead {
   #tujuan h2 { max-width: 24ch; }
 }
 
-.maturity-stairs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: end;
-  gap: 4px;
-  max-width: 360px;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line);
-}
-.maturity-stairs li {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  height: calc(20px + var(--level) * 16px);
-  padding: 7px 10px;
-  border-radius: 7px 7px 0 0;
-  background: var(--tint);
-  color: var(--deep);
-  font-size: .86rem;
-  font-weight: 600;
-}
-.maturity-stairs li::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--blue);
-  transform-origin: bottom;
-  transform: scaleY(0);
-}
-.maturity-stairs li.lit { color: white; }
-.maturity-stairs li.lit::before { transform: scaleY(1); }
-#tujuan .goal-list li, #tujuan .goal-list li:first-child {
-  padding: 16px clamp(14px, 1.5vw, 22px);
-  border-radius: 10px;
-}
-@media (hover: hover) and (pointer: fine) {
-  #tujuan .goal-list li:hover { background: white; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .maturity-stairs li::before { transition: transform .28s var(--ease); }
-  .maturity-stairs li { transition: color .2s; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .maturity-stairs li { background: var(--tint); color: var(--deep); }
-  .maturity-stairs li::before { display: none; }
-}
-
-#tujuan .goal-intro { position: sticky; top: 84px; align-self: start; }
-#tujuan .maturity-stairs li[aria-current="step"] { background: var(--deep); color: white;  }
-#tujuan .maturity-stairs li[aria-current="step"]::before { background: var(--deep); }
-#tujuan .goal-list [aria-current="step"] { background: white;  }
-#tujuan .goal-list [aria-current="step"] h3 { color: var(--deep); }
-@media(prefers-reduced-motion:no-preference) {
-  #tujuan .goal-list li { transition: background-color .2s, box-shadow .2s, translate .2s var(--ease); }
-}
-@media(max-width:800px) {
-  #tujuan .goal-intro { display: contents; }
-  #tujuan .maturity-stairs {
-    position: sticky; top: 72px; z-index: 1; width: 100%; max-width: none;
-    margin: 0; padding: 5px 0; background: var(--pale);
-  }
-  #tujuan .maturity-stairs li { height: calc(20px + var(--level) * 5px); padding: 4px 8px; }
-}
-
-#tujuan .goal-list li {
-  scroll-margin-top: calc(52vh - 10px);
-  --card-highlight: 0 6px 16px -10px #0a1f3d42;
-}
-#tujuan .maturity-stairs li { padding: 0; min-height: 44px; }
-.maturity-stairs button {
+.maturity-chart {
   display: block;
-  width: 100%;
-  height: 100%;
-  padding: 7px 10px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  border-radius: inherit;
+  width: min(100%, 380px);
+  height: auto;
+  margin-top: 24px;
 }
-.maturity-stairs button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.maturity-stairs button:focus-visible { outline: 2px dashed currentColor; outline-offset: -4px; box-shadow: none; }
-
-
-/* Stable scroll targets: the stair navigation sticks inside a normal-flow section. */
-#tujuan { position: relative; }
-#tujuan .goal-list { position: relative; }
-
-/* A stationary hit area keeps the row under the pointer while scrolling. */
-#tujuan .goal-list li { position: relative; }
-.goal-choice::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
-.goal-choice:focus-visible { outline: none; box-shadow: none; }
-.goal-choice:focus-visible::after { outline: 2px dashed var(--deep); outline-offset: -3px; }
-@media (hover: hover) and (pointer: fine) {
-  #tujuan .goal-list li:hover { box-shadow: 0 5px 15px -10px #0a1f3d42; }
+#tujuan .goal-list li { scroll-margin-top: 90px; }
+@media (max-width: 650px) {
+  .maturity-chart { max-width: 340px; margin-inline: auto; }
 }
 
 .dashboard-window {

@@ -160,6 +160,7 @@ export const agents = [
     "Daftar kebutuhan dan dokumen per OPD",
     "Pemetaan",
     "Dalam Pengembangan",
+    "Sedang dalam pengembangan dan akan tersedia pada rilis berikutnya.",
   ],
   [
     BookOpen,
