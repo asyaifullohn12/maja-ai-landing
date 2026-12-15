@@ -23,8 +23,8 @@ function lightGrid(event) {
 }
 const indicators = [
   ["Kebijakan", 78],
-  ["Tata kelola", 64],
-  ["Layanan digital", 57],
+  ["Tata Kelola", 64],
+  ["Layanan Digital", 57],
 ];
 </script>
 <template>
@@ -33,24 +33,24 @@ const indicators = [
       <span class="hero-label"
         ><Landmark :size="16" /> Indeks Pemerintahan Digital</span
       >
-      <h1 id="hero-title">Pantau kematangan<br />digital daerah Anda.</h1>
+      <h1 id="hero-title">Pantau Kematangan<br />Digital Daerah Anda</h1>
       <p>
-        Satukan dokumen, ukur capaian Pemdi, dan temukan prioritas perbaikan
+        Satukan dokumen, ukur capaian pemerintahan digital (Pemdi), dan tentukan prioritas perbaikan
         bersama AI MAJA.
       </p>
       <div class="actions">
-        <a class="btn dark" :href="login">Masuk ke platform <ArrowUpRight /></a
-        ><a class="btn white" href="#dashboard">Lihat contoh dashboard</a>
+        <a class="btn dark" :href="login">Masuk ke Platform <ArrowUpRight /></a
+        ><a class="btn white" href="#dashboard">Lihat Contoh Dasbor</a>
       </div>
     </div>
     <div class="showcase" aria-hidden="true">
       <div class="stack side">
-        <div class="mini"><Files /> Dokumen daerah <CheckCheck /></div>
+        <div class="mini"><Files /> Dokumen Daerah <CheckCheck /></div>
         <div class="face">
-          <small>SUMBER DATA</small>
-          <h3>Dokumen perencanaan</h3>
+          <small>Sumber Data</small>
+          <h3>Dokumen Perencanaan</h3>
           <div
-            v-for="d in ['RPJMD daerah', 'Rencana strategis', 'Rencana kerja']"
+            v-for="d in ['RPJMD', 'Rencana Strategis', 'Rencana Kerja']"
             :key="d"
             class="doc"
           >
@@ -61,14 +61,14 @@ const indicators = [
       <div class="stack middle">
         <div class="face gauge-face">
           <div class="card-cap">
-            <span><Gauge /> Maturity daerah</span><small>ILUSTRASI</small>
+            <span><Gauge /> Kematangan Digital</span><small>Ilustrasi</small>
           </div>
           <div class="gauge">
             <div class="gauge-track"></div>
             <div class="needle"></div>
             <div class="gauge-num">3,4 <small>/ 5</small></div>
           </div>
-          <div class="scale"><span>Level 1</span><span>Level 5</span></div>
+          <div class="scale"><span>Tingkat 1</span><span>Tingkat 5</span></div>
           <div v-for="[name, value] in indicators" :key="name" class="bar-row">
             <div>
               {{ name }} <b>{{ value }}%</b>
@@ -80,13 +80,13 @@ const indicators = [
       <div class="stack side">
         <div class="mini"><Activity /> Governance Intelligence</div>
         <div class="face">
-          <small>KECERDASAN AI</small>
-          <h3>Sintesis perencanaan</h3>
+          <small>Kecerdasan Buatan</small>
+          <h3>Sintesis Perencanaan</h3>
           <div class="ai-note">
             <Sparkles />
             <p>Menyelaraskan rencana daerah dengan tujuan Pemdi.</p>
           </div>
-          <div class="doc"><FileText /> Rujukan dokumen</div>
+          <div class="doc"><FileText /> Rujukan Dokumen</div>
         </div>
       </div>
     </div>

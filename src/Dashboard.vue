@@ -8,10 +8,10 @@ const panels = [
   {
     name: "Kominfo",
     metrics: [
-      ["Maturity keseluruhan", "3,4 / 5"],
-      ["OPD terhubung", "32"],
-      ["Layanan unggulan", "12"],
-      ["Dokumen belum lengkap", "18"],
+      ["Kematangan Keseluruhan", "3,4 / 5"],
+      ["OPD Terhubung", "32"],
+      ["Layanan Unggulan", "12"],
+      ["Dokumen Belum Lengkap", "18"],
     ],
     chart: "Kelengkapan per OPD",
     bars: [
@@ -22,67 +22,67 @@ const panels = [
       ["Dinas Perizinan", 55],
       ["Dinas Sosial", 41],
     ],
-    list: "Layanan unggulan untuk asesmen",
+    list: "Layanan Unggulan untuk Penilaian",
     rows: [
       ["Perizinan daring", "Siap dinilai"],
       ["Pajak daerah", "Siap dinilai"],
       ["Pengaduan warga", "Perlu dokumen"],
       ["Layanan kependudukan", "Belum lengkap"],
     ],
-    noteTitle: "PENGATURAN ADMIN",
+    noteTitle: "Pengaturan Administrator",
     note: [
       "Dokumen Perencanaan",
-      "Edit Indikator",
+      "Ubah Indikator",
       "Target Nasional",
       "Pengguna",
     ],
   },
   {
-    name: "OPD / Penyelenggara",
+    name: "OPD/Penyelenggara",
     metrics: [
-      ["Maturity level OPD", "3,1 / 5"],
-      ["Layanan digital", "6"],
-      ["Kelengkapan rata-rata", "72%"],
-      ["Dokumen perlu diunggah", "4"],
+      ["Tingkat Kematangan OPD", "3,1 / 5"],
+      ["Layanan Digital", "6"],
+      ["Kelengkapan Rata-Rata", "72%"],
+      ["Dokumen yang Perlu Diunggah", "4"],
     ],
-    chart: "Ranking dan kelengkapan layanan",
+    chart: "Peringkat dan Kelengkapan Layanan",
     bars: [
-      ["Pendaftaran online", 88],
-      ["Informasi stunting", 76],
+      ["Pendaftaran daring", 88],
+      ["Informasi tengkes", 76],
       ["Sistem rujukan", 64],
-      ["Aduan layanan", 45],
+      ["Pengaduan layanan", 45],
     ],
-    list: "Yang perlu dilengkapi",
+    list: "Dokumen yang Perlu Dilengkapi",
     rows: [
-      ["SOP layanan aduan", "Belum ada"],
+      ["SOP layanan pengaduan", "Belum ada"],
       ["Laporan evaluasi sistem rujukan", "Draf"],
-      ["Manual pengguna pendaftaran", "Lengkap"],
+      ["Panduan pendaftaran", "Lengkap"],
     ],
-    noteTitle: "SARAN AGEN PEMETAAN KEBUTUHAN",
+    noteTitle: "Saran Agen Pemetaan Kebutuhan",
     note: [
-      "Layanan aduan memerlukan SOP dan bukti tindak next. Unggah dokumennya agar kelengkapan naik.",
+      "Unggah prosedur operasional standar (SOP) dan bukti tindak lanjut untuk melengkapi dokumen layanan pengaduan.",
     ],
   },
   {
     name: "Eksekutif",
     metrics: [
-      ["Maturity keseluruhan", "3,4 / 5"],
-      ["Perubahan dari periode lalu", "+0,3"],
-      ["OPD di bawah target", "7"],
-      ["Layanan belum siap dinilai", "3"],
+      ["Kematangan Keseluruhan", "3,4 / 5"],
+      ["Perubahan dari Periode Sebelumnya", "+0,3"],
+      ["OPD di Bawah Target", "7"],
+      ["Layanan yang Belum Siap Dinilai", "3"],
     ],
-    chart: "Tren maturity daerah",
+    chart: "Tren Kematangan Digital Daerah",
     bars: [],
-    list: "Gap prioritas",
+    list: "Kesenjangan Prioritas",
     rows: [
       ["Layanan kependudukan", "Tinggi"],
       ["Dokumen tata kelola data", "Sedang"],
       ["Literasi pegawai OPD", "Sedang"],
     ],
-    noteTitle: "RINGKASAN UNTUK PIMPINAN",
+    noteTitle: "Ringkasan untuk Pimpinan",
     note: [
-      "Posisi Pemdi naik. Tiga layanan unggulan belum siap dinilai dan tujuh OPD masih di bawah target. Tindak lanjut disarankan pada layanan kependudukan terlebih dahulu.",
-      "Isi dashboard eksekutif masih rancangan awal dan dapat disesuaikan dengan kebutuhan pimpinan.",
+      "Tingkat kematangan Pemdi meningkat. Tiga layanan unggulan belum siap dinilai dan tujuh OPD belum mencapai target. Prioritaskan tindak lanjut untuk layanan kependudukan.",
+      "Rancangan awal dasbor eksekutif ini dapat disesuaikan dengan kebutuhan pimpinan.",
     ],
   },
 ];
@@ -104,12 +104,12 @@ async function changeTab(e, index) {
   <section id="dashboard" class="section wrap">
     <SectionTitle
       :icon="PanelsTopLeft"
-      label="Pratinjau dashboard"
-      title="Setiap peran melihat hal"
-      accent="yang relevan baginya."
-      intro="Pilih peran untuk melihat contoh tampilannya. Seluruh angka pada pratinjau adalah data contoh."
+      label="Pratinjau Dasbor"
+      title="Informasi yang Relevan"
+      accent="untuk Setiap Peran"
+      intro="Pilih peran untuk melihat tampilan dasbornya. Semua angka dalam pratinjau ini merupakan contoh."
     />
-    <div class="tabs" role="tablist" aria-label="Peran dashboard">
+    <div class="tabs" role="tablist" aria-label="Peran pengguna dasbor">
       <button
         v-for="(p, i) in panels"
         :key="p.name"
@@ -130,8 +130,8 @@ async function changeTab(e, index) {
         <span class="window-lights" aria-hidden="true"
           ><i></i><i></i><i></i
         ></span>
-        <strong>Dashboard · {{ panels[selected].name }}</strong>
-        <small>DATA CONTOH</small>
+        <strong>Dasbor · {{ panels[selected].name }}</strong>
+        <small>Data Contoh</small>
       </div>
       <div class="dashboard-panels">
         <div
@@ -170,7 +170,7 @@ async function changeTab(e, index) {
                   viewBox="0 0 350 110"
                   class="trend"
                   role="img"
-                  aria-label="Maturity naik dari 2,6 ke 3,4 dalam lima periode"
+                  aria-label="Tingkat kematangan naik dari 2,6 menjadi 3,4 dalam lima periode"
                 >
                   <g fill="currentColor" font-size="9">
                     <text x="0" y="12">4,0</text>
@@ -193,7 +193,7 @@ async function changeTab(e, index) {
                     stroke-width="4"
                   />
                 </svg>
-                <p>Lima periode penilaian terakhir, data contoh.</p></template
+                <p>Contoh data dari lima periode penilaian terakhir.</p></template
               >
             </article>
             <article class="lift-card">

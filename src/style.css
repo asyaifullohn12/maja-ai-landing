@@ -1166,7 +1166,7 @@ thead {
   .tabs button {
     padding: 6px 10px;
     font-size: 0.8rem;
-    min-width: 0;
+    min-width: min-content;
   }
   .tabs {
     border-radius: 17px;
@@ -1195,6 +1195,14 @@ thead {
     width: 30px;
     height: 30px;
   }
+}
+@media (max-width: 390px) {
+  .tabs button { padding-inline: clamp(2px, calc(10vw - 30px), 9px); }
+  .status-row { flex-wrap: wrap; gap: 6px; }
+}
+@media (max-width: 344px) {
+  .tabs { gap: 1px; }
+  .tabs button { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -39,14 +39,14 @@ const open = ref(false),
   header = ref(null),
   scrolled = ref(false),
   current = ref("");
-const accessRoles = ["Lead sector", "Perangkat Daerah", "Pelaksana Layanan", "Pimpinan"];
+const accessRoles = ["Koordinator", "Perangkat Daerah", "Pelaksana Layanan", "Pimpinan"];
 const selectedRole = ref(-1);
 const expandedAgents = ref([]);
 const permissionLegend = [
-  ["Kelola", "Buat, ubah, dan hapus"],
-  ["Tambah", "Buat dan hapus, tanpa ubah"],
-  ["Pakai", "Buat atau jalankan, tanpa hapus"],
-  ["Lihat", "Hanya membaca"],
+  ["Kelola", "Membuat, mengubah, dan menghapus data"],
+  ["Tambah", "Membuat dan menghapus data"],
+  ["Pakai", "Membuat atau menjalankan proses tanpa hak hapus"],
+  ["Lihat", "Hanya membaca data"],
 ];
 const logo = import.meta.env.BASE_URL + "maja.png";
 const flowDiagram = ref(null);
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
       <HeaderActions />
     </nav>
   </header>
-  <a v-if="scrolled" class="floating-back-top" href="#top" aria-label="Kembali ke atas" title="Kembali ke atas">
+  <a v-if="scrolled" class="floating-back-top" href="#top" aria-label="Kembali ke Atas" title="Kembali ke Atas">
     <ArrowUp :size="18" aria-hidden="true" />
   </a>
   <main id="main" tabindex="-1">
@@ -249,10 +249,10 @@ onBeforeUnmount(() => {
       <section id="manfaat" tabindex="-1" class="section wrap blueprint">
         <SectionTitle
           :icon="Network"
-          label="YANG ANDA DAPATKAN"
-          title="Semua pihak bekerja dari data dan dokumen"
-          accent="yang sama."
-          intro="Selama ini progres Pemdi tersebar di berbagai berkas dan grup pesan. AI MAJA mengumpulkannya di satu tempat, lengkap dengan hak akses sesuai peran."
+          label="Yang Anda Dapatkan"
+          title="Semua Pihak Menggunakan Data dan Dokumen"
+          accent="yang Sama"
+          intro="Informasi tentang kemajuan Pemdi tersebar di berbagai berkas dan grup pesan. AI MAJA menghimpunnya di satu tempat dan mengatur hak akses sesuai dengan peran pengguna."
         />
         <div class="flow" ref="flowDiagram" :class="{ flowing: flowVisible }">
           <div>
@@ -260,12 +260,12 @@ onBeforeUnmount(() => {
           </div>
           <b><img :src="logo" alt="" />AI MAJA</b>
           <div>
-            <span><Users />OPD &amp; pelaksana layanan</span>
+            <span><Users />OPD dan Pelaksana Layanan</span>
           </div>
         </div>
         <p class="flow-caption">
           Perubahan dari satu pihak langsung terlihat oleh pihak lain yang
-          berhak.
+          memiliki hak akses.
         </p>
         <div class="benefits">
           <article class="lift-card" v-for="[icon, title, body] in benefits" :key="title">
@@ -282,9 +282,9 @@ onBeforeUnmount(() => {
           <SectionTitle
             :icon="Users"
             label="Pengguna"
-            title="Empat peran, satu platform, dengan"
-            accent="akses yang berbeda."
-            intro="Setiap OPD dan Pelaksana Layanan memiliki akun sendiri. Tampilan dan hak akses mengikuti peran masing-masing."
+            title="Empat Peran dalam Satu Platform dengan"
+            accent="Hak Akses yang Berbeda"
+            intro="Setiap organisasi perangkat daerah (OPD) dan pelaksana layanan memiliki akun sendiri. Tampilan dan hak akses disesuaikan dengan peran masing-masing."
           />
           <div class="role-grid">
             <article class="lift-card"
@@ -311,10 +311,10 @@ onBeforeUnmount(() => {
       <section id="fitur" tabindex="-1" class="section wrap">
         <SectionTitle
           :icon="LayoutGrid"
-          label="FITUR DAN HAK AKSES"
-          title="Empat modul yang"
-          accent="bekerja bersama."
-          intro="Menu di platform mengikuti peran. Setiap peran hanya melihat modul yang menjadi haknya."
+          label="Fitur dan Hak Akses"
+          title="Empat Modul yang"
+          accent="Saling Mendukung"
+          intro="Menu disesuaikan dengan peran pengguna. Setiap pengguna hanya melihat modul yang dapat diaksesnya."
         />
         <div class="module-grid">
           <article class="lift-card" v-for="[icon, title, body, tags] in modules" :key="title">
@@ -327,17 +327,17 @@ onBeforeUnmount(() => {
           </article>
         </div>
         <details id="hak-akses" class="matrix lift-card" open>
-          <summary class="window-title"><span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Usulan hak akses per peran</strong><ChevronDown class="disclosure" :size="18" /></summary>
+          <summary class="window-title"><span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Usulan Hak Akses per Peran</strong><ChevronDown class="disclosure" :size="18" /></summary>
           <div class="access-window">
           <fieldset class="access-roles">
             <legend class="access-sr">Tampilkan hak akses untuk</legend>
-            <label v-for="(name, index) in ['Semua peran', ...accessRoles]" :key="name">
+            <label v-for="(name, index) in ['Semua Peran', ...accessRoles]" :key="name">
               <input type="radio" name="access-role" v-model="selectedRole" :value="index - 1" />
               <span><component :is="[LayoutGrid, Landmark, Layers, Network, Users][index]" :size="16" aria-hidden="true" />{{ name }}</span>
             </label>
           </fieldset>
           <div class="window-content">
-          <p class="window-note">Dapat disesuaikan dengan kebijakan daerah</p>
+          <p class="window-note">Hak akses dapat disesuaikan dengan kebijakan daerah.</p>
           <div class="permission-scroll" tabindex="0" role="region" aria-label="Matriks hak akses">
             <table :class="{ 'one-role': selectedRole !== -1 }">
               <thead><tr><th scope="col">Fitur</th>
@@ -365,12 +365,12 @@ onBeforeUnmount(() => {
           <div class="goal-intro">
           <SectionTitle
             :icon="Target"
-            label="TUJUAN PLATFORM"
-            title="Lima hal yang ingin dicapai daerah lewat"
-            accent="platform ini."
-            intro="Tujuan akhirnya satu: maturity level Pemerintahan Digital daerah naik dan dapat dibuktikan."
+            label="Tujuan Platform"
+            title="Lima Tujuan Daerah dalam Menggunakan"
+            accent="Platform Ini"
+            intro="Daerah dapat meningkatkan kematangan pemerintahan digital dan menunjukkan bukti kemajuannya."
           />
-            <ol class="maturity-stairs" aria-label="Pilih level untuk menyorot poin tujuan">
+            <ol class="maturity-stairs" aria-label="Pilih tingkat untuk menyorot tujuan terkait">
               <li v-for="level in 5" :key="level" :style="{ '--level': level }" :class="{ lit: level <= (displayedGoal ?? -1) + 1 }" :aria-current="level === (displayedGoal ?? -1) + 1 ? 'step' : undefined"><button type="button" @click="selectGoal(level - 1)" :aria-label="'L'+level+' — '+goals[level-1][0]" :aria-current="level === (displayedGoal ?? -1) + 1 ? 'step' : undefined">L{{ level }}</button></li>
             </ol>
           </div>
@@ -380,7 +380,7 @@ onBeforeUnmount(() => {
                 <Check />
                 <div>
                   <h3><a class="goal-choice" :href="'#tujuan-l'+(index+1)" @click="chooseGoal($event, index)">{{ title }}</a></h3>
-                  <small class="goal-support"><span>Penopang</span> {{ by }}</small>
+                  <small class="goal-support"><span>Pendukung</span> {{ by }}</small>
                 </div>
               </li>
             </ol>
@@ -392,10 +392,10 @@ onBeforeUnmount(() => {
       <section id="kecerdasan" tabindex="-1" class="section wrap">
         <SectionTitle
           :icon="Sparkles"
-          label="KECERDASAN AI"
-          title="Empat agen, masing-masing dengan"
-          accent="tugas yang jelas."
-          intro="Agen bekerja dari dokumen dan data daerah yang dikelola Kominfo. Manusia tetap memutuskan; agen menyiapkan bahan."
+          label="Kecerdasan Buatan"
+          title="Empat Agen AI dengan"
+          accent="Tugas yang Berbeda"
+          intro="Agen AI menyiapkan bahan berdasarkan dokumen dan data daerah yang dikelola Dinas Kominfo. Pengguna tetap mengambil keputusan."
         />
         <div class="agent-grid">
           <article class="lift-card"
@@ -411,15 +411,15 @@ onBeforeUnmount(() => {
             <h3 class="agent-name">{{ title }}</h3>
             <p>{{ description }}</p>
             <div class="agent-disclosure">
-              <button type="button" :aria-expanded="!!expandedAgents[i]" :aria-controls="'agent-detail-'+i" :aria-label="'Masuk / Keluar — '+title" @click="expandedAgents[i] = !expandedAgents[i]">
-                Masuk / Keluar <ChevronDown :size="16" aria-hidden="true" />
+              <button type="button" :aria-expanded="!!expandedAgents[i]" :aria-controls="'agent-detail-'+i" :aria-label="'Masukan dan Keluaran — '+title" @click="expandedAgents[i] = !expandedAgents[i]">
+                Masukan dan Keluaran <ChevronDown :size="16" aria-hidden="true" />
               </button>
               <div class="agent-reveal" :class="{ expanded: expandedAgents[i] }" :id="'agent-detail-'+i" :inert="!expandedAgents[i]" :aria-hidden="!expandedAgents[i]">
                 <div><dl class="agent-io">
-                  <div><dt>Masuk</dt><dd>{{ input }}</dd></div>
-                  <div><dt>Keluar</dt><dd>{{ output }}</dd></div>
+                  <div><dt>Masukan</dt><dd>{{ input }}</dd></div>
+                  <div><dt>Keluaran</dt><dd>{{ output }}</dd></div>
                 </dl>
-                <p v-if="i === 1" class="development-note">Sedang dalam pengembangan dan akan tersedia pada rilis berikutnya.</p></div>
+                <p v-if="i === 1" class="development-note">Agen ini sedang dikembangkan dan akan tersedia pada rilis berikutnya.</p></div>
               </div>
             </div>
           </article>
@@ -431,9 +431,9 @@ onBeforeUnmount(() => {
         <div class="section wrap">
           <SectionTitle
             :icon="Waypoints"
-            label="EKOSISTEM DATA"
-            title="Dari dokumen daerah sampai dashboard"
-            accent="yang Anda buka."
+            label="Ekosistem Data"
+            title="Dari Dokumen Daerah hingga Dasbor"
+            accent="yang Anda Buka"
             intro="Setiap jawaban dan rekomendasi dapat ditelusuri kembali ke dokumen sumbernya."
           />
           <div class="pipeline">
@@ -462,19 +462,19 @@ onBeforeUnmount(() => {
     </ScrollLayer>
     <ScrollLayer>
       <section class="wrap closing" id="start">
-        <h2>Masuk dengan akun Anda atau ajukan akses untuk OPD.</h2>
+        <h2>Masuk dengan Akun Anda atau Ajukan Akses untuk OPD</h2>
         <p>
           Akun OPD dan pelaksana layanan dibuat dan diaktifkan oleh Dinas
           Kominfo daerah.
         </p>
         <div class="access-grid">
           <article class="lift-card access-login">
-            <h3>Sudah punya akun</h3>
-            <p>Masuk untuk membuka dashboard sesuai peran Anda.</p>
+            <h3>Sudah Memiliki Akun?</h3>
+            <p>Masuk untuk membuka dasbor sesuai dengan peran Anda.</p>
             <a class="btn dark" :href="login">Masuk</a>
           </article>
           <article class="lift-card">
-            <h3>OPD atau layanan baru</h3>
+            <h3>OPD atau Layanan Baru</h3>
             <p>
               Ajukan akses agar OPD atau layanan digital Anda terdaftar di
               platform.
