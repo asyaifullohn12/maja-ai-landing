@@ -195,8 +195,9 @@ header.scrolled .head-in, header.opened .head-in {
   font-size: .875rem;
   font-weight: 500;
 }
-.desktop a { position: relative; }
-.desktop a::after {
+.desktop a, #mobile-nav > a span { position: relative; }
+.desktop a::after,
+#mobile-nav > a span::after {
   content: "";
   position: absolute;
   inset: auto 12px 6px;
@@ -206,9 +207,19 @@ header.scrolled .head-in, header.opened .head-in {
   transform-origin: center;
   transition: transform .24s var(--ease);
 }
-.desktop a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+#mobile-nav > a span::after { inset: auto 0 -6px; }
+.desktop a:is(:focus-visible, [aria-current])::after,
+#mobile-nav > a:is(:focus-visible, :active, [aria-current]) span::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .desktop a:hover::after,
+  #mobile-nav > a:hover span::after { transform: scaleX(1); }
+  .head-login:hover svg { transform: translate(2px, -2px); }
+}
+.head-login svg { transition: transform .24s var(--ease); }
+.menu { transition: background-color .22s, color .22s; }
 .scrolled .desktop a[aria-current], #mobile-nav a[aria-current] { color: var(--blue); }
-#mobile-nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
 .head-actions a, .menu {
   border-radius: 28px;
   white-space: nowrap;
@@ -223,7 +234,7 @@ header.scrolled .head-in, header.opened .head-in {
 }
 .scrolled .head-login,
 .scrolled .menu,
-.opened .head-login,
+#mobile-nav .head-login,
 .opened .menu {
   color: white;
   background: var(--ink);
@@ -235,12 +246,12 @@ header.scrolled .head-in, header.opened .head-in {
   transition: background-color .18s;
 }
 .head-actions .request:hover { background: #ffffff20; }
-header:is(.scrolled, .opened) .request {
+header.scrolled .request, #mobile-nav .request {
   color: var(--deep);
   background: var(--pale);
   border-color: #94b5da;
 }
-header:is(.scrolled, .opened) .request:hover { background: var(--tint); }
+header.scrolled .request:hover, #mobile-nav .request:hover { background: var(--tint); }
 .foot a:hover {
   text-decoration: underline;
 }
@@ -967,7 +978,11 @@ thead {
   }
   .head-in { display: flex; justify-content: space-between; }
   #mobile-nav {
-    pointer-events: auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-14px) scale(.99);
+    transform-origin: top center;
+    transition: opacity .17s ease-in, transform .19s ease-in, visibility 0s .19s;
     width: min(calc(100% - 2 * var(--content-gutter)), var(--content-width));
     margin: 6px auto 0;
     background: white;
@@ -980,6 +995,13 @@ thead {
     overflow: auto;
     overscroll-behavior: contain;
     padding: 8px clamp(14px, 4vw, 24px) 16px;
+  }
+  header.opened #mobile-nav {
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity .2s ease-out, transform .3s var(--ease);
   }
   #mobile-nav > a {
     padding: 12px 4px;

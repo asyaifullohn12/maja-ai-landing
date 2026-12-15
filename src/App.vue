@@ -226,14 +226,14 @@ onBeforeUnmount(() => {
         {{ open ? "Tutup" : "Menu" }}
       </button>
     </div>
-    <nav v-show="open" id="mobile-nav" aria-label="Navigasi seluler">
+    <nav :inert="!open" id="mobile-nav" aria-label="Navigasi seluler">
       <a
         v-for="[id, title] in nav"
         :key="id"
         :href="'#' + id"
         :aria-current="current === id ? 'location' : undefined"
         @click="jump(id)"
-      >{{ title }}</a>
+      ><span>{{ title }}</span></a>
       <HeaderActions />
     </nav>
   </header>
