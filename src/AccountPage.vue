@@ -1,5 +1,5 @@
 <script setup>
-import { sessionRequest } from "./session";
+import { sessionRequest, retryMessage } from "./session";
 import { onMounted, ref } from "vue";
 import { ArrowLeft, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-vue-next";
 import AccountToast from "./AccountToast.vue";
@@ -47,7 +47,7 @@ async function signIn() {
       }
       if (response.status >= 500) return window.showServiceError();
       error.value = response.status === 401 ? "Email atau kata sandi salah."
-        : response.status === 429 ? "Terlalu banyak percobaan. Coba lagi dalam satu menit."
+        : response.status === 429 ? retryMessage(response)
         : "Login belum tersedia. Silakan coba lagi nanti.";
     }
   } catch {

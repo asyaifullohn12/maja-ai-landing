@@ -24,6 +24,13 @@ export function sessionRequest(options = {}) {
   });
 }
 
+export function retryMessage(response) {
+  const seconds = Number(response.headers.get("Retry-After"));
+  return seconds > 0
+    ? `Terlalu banyak percobaan. Coba lagi dalam ${seconds} detik.`
+    : "Layanan sedang sibuk. Silakan coba lagi.";
+}
+
 let pending;
 export function readSession() {
   // Focus, storage and page restoration can fire together.

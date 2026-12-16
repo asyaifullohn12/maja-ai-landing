@@ -1,26 +1,15 @@
+import { reserveAttempt } from "../server/login-limit.js";
 import { readAccount, saveAccount } from "../server/account.js";
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 const derive = promisify(scrypt);
-const attempts = new Map();
 const minute = 60000;
 let busy = 0;
 
 function equal(a, b) {
   const left = Buffer.from(a), right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);
-}
-
-// Best effort per function instance. Never retain passwords or request bodies.
-function limited(ip) {
-  const now = Date.now();
-  for (const [key, value] of attempts) if (value.until <= now) attempts.delete(key);
-  const entry = attempts.get(ip) || { count: 0, until: now + minute };
-  if (attempts.size >= 5000 || entry.count >= 6) return true;
-  entry.count++;
-  attempts.set(ip, entry);
-  return false;
 }
 
 export default function handler(req, res) {
@@ -65,8 +54,20 @@ async function handle(req, res, config) {
   const cookie = req.headers.cookie?.split(/; */).find(c => c.startsWith(name + "="));
   const [expires, id, signature] = cookie?.slice(name.length + 1).split(".") || [];
   if (signedIn && (!(Number(expires) > Date.now()) || !signature || !id)) return end(401);
-  const ip = process.env.VERCEL ? req.headers["x-vercel-forwarded-for"] || req.headers["x-real-ip"] : req.socket.remoteAddress;
-  if (!signedIn && limited(ip)) return end(429);
+  async function reserve() {
+    const ip = process.env.VERCEL
+      ? req.headers["x-vercel-forwarded-for"] || req.headers["x-real-ip"]
+      : req.socket.remoteAddress;
+    if (typeof ip !== "string" || !ip.trim()) throw new Error("Missing client address");
+    const attempt = await reserveAttempt(ip.trim(), key);
+    if (attempt.retryAfter) res.setHeader("Retry-After", String(attempt.retryAfter));
+    return attempt;
+  }
+  let attempt;
+  if (!signedIn) {
+    attempt = await reserve();
+    if (attempt.retryAfter) return end(429);
+  }
   const { data, version } = await readAccount({
     salt: initialSalt, hash: initialHash,
     profile: { name: "Pimpinan Demo", position: "Sekretaris Daerah", unit: "Sekretariat Daerah" },
@@ -104,7 +105,8 @@ async function handle(req, res, config) {
     if (body?.action !== "password" || typeof body.newPassword !== "string" ||
         body.newPassword.trim().length < 8 || body.newPassword.length > 128 ||
         body.newPassword === body.password) return end(400);
-    if (limited(ip)) return end(429);
+    attempt = await reserve();
+    if (attempt.retryAfter) return end(429);
   } else if (typeof body?.email !== "string" || body.email.trim().toLowerCase() !== email) return end(401);
   if (typeof body?.password !== "string" || body.password.length > 128) return end(401);
   // Check immediately before starting scrypt, after the asynchronous storage read.
@@ -118,12 +120,13 @@ async function handle(req, res, config) {
       const nextSalt = randomBytes(16).toString("hex");
       const nextHash = await derive(body.newPassword, nextSalt, 64, options);
       if (!await saveAccount({ ...data, salt: nextSalt, hash: nextHash.toString("hex") }, version)) return end(409);
-      attempts.delete(ip);
-      setCookie("", 0);
-      return end(200);
     }
   } finally { busy--; }
-  attempts.delete(ip);
+  await attempt.success();
+  if (signedIn) {
+    setCookie("", 0);
+    return end(200);
+  }
   const seconds = body.remember === true ? 604800 : 28800;
   const value = (Date.now() + seconds * 1000) + "." + randomBytes(16).toString("hex");
   setCookie(value + "." + sign(value), body.remember === true ? seconds : null);

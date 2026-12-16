@@ -50,7 +50,7 @@ Nilai awal berasal dari `MAJA_ACCOUNT` sampai penyimpanan pertama. Setelah itu f
 
 ## Halaman akun
 
-- `/login` menerima satu akun demo. Cookie HttpOnly berlaku maksimal 8 jam atau 7 hari jika perangkat diingat. Pembatasan percobaan berlaku per instans fungsi. Tidak terhubung ke layanan resmi.
+- `/login` menerima satu akun demo. Cookie HttpOnly berlaku maksimal 8 jam atau 7 hari jika perangkat diingat. Pembatasan percobaan di Vercel berlaku lintas instans fungsi. Tidak terhubung ke layanan resmi.
 - `/ajukan-akses` menjelaskan bahwa pendaftaran mandiri masih dalam pengembangan dan mengarahkan pengunjung untuk menghubungi Dinas Kominfo daerah.
 
 ## Mengubah konten
@@ -89,3 +89,13 @@ git push origin main
 ```
 
 Pantau hasil build melalui https://vercel.com/syain/maja-ai-landing. Perubahan file lokal akan tayang setelah didorong ke GitHub dan deployment berhasil.
+
+## Batas percobaan masuk
+
+Di Vercel, login dan verifikasi kata sandi lama berbagi batas enam percobaan per IP dalam 60 detik berjalan. Pengguna pada jaringan yang sama dapat berbagi batas. Respons 429 menyertakan Retry-After untuk batas ini. Verifikasi berhasil mereset penghitung jika belum ada penulisan baru. Jika ada konflik saat reset, catatan yang lama dibiarkan kedaluwarsa.
+
+Server menggunakan Vercel Blob privat yang sama dengan penyimpanan akun, dengan folder terpisah di `auth-limits/v1/`. Setiap reservasi membaca tanpa cache dan menulis dengan kontrol versi ETag. Operasi ini menambah penggunaan Blob. Penanda IP menggunakan HMAC. Waktu yang kedaluwarsa dibuang saat berkas terkait ditulis lagi. Berkas yang tidak aktif dapat tetap tersimpan. Tidak ada IP mentah atau kata sandi dalam penghitung.
+
+Jika reservasi gagal karena penyimpanan tidak tersedia, server mengembalikan 503. Tidak ada peralihan otomatis ke memori di Vercel. Pengembangan lokal menggunakan memori proses dan tidak menyentuh penyimpanan produksi.
+
+Jalankan `node --test tests/login-limit.test.js` untuk menguji konkurensi dan masa berlaku menggunakan penyimpanan uji.

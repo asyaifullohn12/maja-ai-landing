@@ -1,5 +1,5 @@
 <script setup>
-import { clearSessionHint, sessionRequest } from "../session";
+import { clearSessionHint, sessionRequest, retryMessage } from "../session";
 import { computed, ref } from "vue";
 import { UserRound, KeyRound, LockKeyhole, Save, Eye, EyeOff, MapPin, Info } from "lucide-vue-next";
 import AccountToast from "../AccountToast.vue";
@@ -40,7 +40,7 @@ async function update(payload) {
         400: "Periksa kembali isian Anda.",
         403: "Kata sandi lama tidak sesuai.",
         409: "Data telah berubah. Muat ulang halaman lalu coba lagi.",
-        429: "Terlalu banyak percobaan. Coba lagi dalam satu menit.",
+        429: retryMessage(response),
       }[response.status] || "Perubahan belum tersimpan. Coba lagi nanti.");
       return;
     }
