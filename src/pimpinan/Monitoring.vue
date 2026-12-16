@@ -3,6 +3,8 @@ import { ref, computed } from "vue";
 import { ArrowUpDown, ArrowDown, ArrowUp, ChevronRight, Search, SearchX, Building2, List, Grid3X3, ChevronDown, Layers, RotateCcw } from "lucide-vue-next";
 import { indicators, domains, services } from "./data";
 
+import ServiceAudit from "./ServiceAudit.vue";
+const audit = ref(null);
 const view = defineModel({type:String});
 defineEmits(["open"]);
 const query = ref(""), opd = ref(""), domain = ref("");
@@ -89,7 +91,7 @@ function reset(){
               <span v-else>—</span>
             </td>
             <td class="ld-total">{{s.total ?? '—'}}</td>
-            <td class="ld-action"><button class="ld-link" :aria-label="'Detail '+s.name" @click="$emit('open',s.name)">Detail <ChevronRight :size="15"/></button></td>
+            <td class="ld-action"><button class="ld-link" :aria-label="'Detail '+s.name" aria-haspopup="dialog" @click="audit.open(s)">Detail <ChevronRight :size="15"/></button></td>
           </tr>
         </tbody>
       </table>
@@ -103,5 +105,6 @@ function reset(){
       <span>Menampilkan {{filtered.length}} dari {{services.length}} layanan</span>
       <span>— Skor tidak tersedia</span>
     </div>
+    <ServiceAudit ref="audit"/>
   </section>
 </template>

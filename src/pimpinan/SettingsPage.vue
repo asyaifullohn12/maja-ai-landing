@@ -2,10 +2,12 @@
 import { computed, ref, watch } from "vue";
 import {
   Files, Scale, ListChecks, MessageSquareText, Target, Search, SearchX, Eye, RotateCcw, ChevronDown,
-  ChevronLeft, ChevronRight, X, FolderOpen, LockKeyhole,
+  ChevronLeft, ChevronRight, FolderOpen, LockKeyhole,
 } from "lucide-vue-next";
 import { indicators, summary } from "./data";
 import { agents, assessment, aspects } from "./settingsData";
+
+import DetailDialog from "./DetailDialog.vue";
 
 const steps = [
   ["Dokumen Perencanaan", Files, "Dokumen Perencanaan (RPJMN & RPJMD)", "Upload dokumen perencanaan RPJMN dan RPJMD."],
@@ -37,7 +39,7 @@ const selected = ref(null);
 const dialog = ref(null);
 function detail(item) {
   selected.value = item;
-  dialog.value.showModal();
+  dialog.value.open();
 }
 function changePage(by) {
   page.value += by;
@@ -106,7 +108,7 @@ function resetList() {
             <tr v-for="a in filtered.slice(offset,offset+pageSize)" :key="a.code">
               <th scope="row">{{a.name}}<small>{{a.code}}<span> · {{a.aspect}}</span></small></th>
               <td class="aspect">{{a.aspect}}</td><td><span class="active-status">{{a.status}}</span></td>
-              <td class="end"><button class="ld-icon" :aria-label="'Lihat '+a.name" title="Lihat detail indikator" @click="detail(a)"><Eye :size="18"/></button></td>
+              <td class="end"><button class="ld-icon" :aria-label="'Lihat '+a.name" title="Lihat detail indikator" aria-haspopup="dialog" @click="detail(a)"><Eye :size="18"/></button></td>
             </tr>
             <tr v-if="!filtered.length"><td colspan="4">
               <div class="blank-data" role="status"><SearchX/><strong>Indikator tidak ditemukan.</strong><button class="ld-link" @click="resetList">Atur ulang filter</button></div>
@@ -160,16 +162,36 @@ function resetList() {
       </div>
     </div>
   </section>
-  <dialog ref="dialog" aria-labelledby="detail-title" @click.self="dialog.close()">
-    <div class="ld-inner">
-      <div class="ld-dialog-head"><h2 id="detail-title">Detail Indikator</h2><button class="ld-icon" aria-label="Tutup dialog" @click="dialog.close()"><X/></button></div>
-      <dl class="detail-list" v-if="selected">
-        <div v-for="([name,value]) in [
-          ['Nama indikator',selected.name],['Aspek',selected.aspect],['Kode',selected.code],['Urutan',selected.order],
-          ['Deskripsi','—'],['Bobot',selected.weight],['Skor target',selected.target.toLocaleString('id-ID')],
-          ['Skor minimum',selected.min],['Skor maksimum',selected.max],['Panduan bukti dukung','—'],['Status', 'Indikator aktif']
-        ]" :key="name"><dt>{{name}}</dt><dd>{{value}}</dd></div>
+  <DetailDialog ref="dialog" title="Detail Indikator">
+    <template v-if="selected">
+      <dl class="identity-fields">
+        <div><dt>Nama indikator</dt><dd>{{selected.name}}</dd></div>
+        <div><dt>Aspek</dt><dd>{{selected.aspect}}</dd></div>
+        <div><dt>Kode</dt><dd>{{selected.code}}</dd></div>
+        <div><dt>Urutan</dt><dd>{{selected.order}}</dd></div>
+        <div><dt>Status</dt><dd><span class="active-status">Indikator {{selected.status.toLowerCase()}}</span></dd></div>
       </dl>
-    </div>
-  </dialog>
+      <dl class="numbers">
+        <div><dt>Bobot</dt><dd>{{selected.weight}}</dd></div>
+        <div><dt>Skor target</dt><dd>{{selected.target.toLocaleString('id-ID')}}</dd></div>
+        <div><dt>Skor minimum</dt><dd>{{selected.min}}</dd></div>
+        <div><dt>Skor maksimum</dt><dd>{{selected.max}}</dd></div>
+      </dl>
+      <dl class="notes">
+        <div><dt>Deskripsi</dt><dd>{{selected.description || '—'}}</dd></div>
+        <div><dt>Panduan bukti dukung</dt><dd>{{selected.guide || '—'}}</dd></div>
+      </dl>
+    </template>
+  </DetailDialog>
 </template>
+
+<style scoped>
+.identity-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:22px; }
+.identity-fields div:nth-child(-n+2) { grid-column:1/-1; }
+.identity-fields div:first-child dd { font-size:1.12rem; }
+.notes div+div { border-top:1px solid var(--edge); padding-top:14px; margin-top:14px; }
+@media(max-width:540px) {
+  .identity-fields { grid-template-columns:1fr 1fr; }
+  .identity-fields div:last-child { grid-column:1/-1; }
+}
+</style>

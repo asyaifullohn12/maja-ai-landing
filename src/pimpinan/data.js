@@ -76,9 +76,15 @@ const education = "Dinas Pendidikan";
 const population = "Dinas Kependudukan dan Pencatatan Sipil";
 // Empty scores in the source matrix are unknown, never zero. Totals come from the snapshot.
 export const services = [
-  {id:1, name:"Pelaksana Layanan Contoh", opd:education, scores:{1:"1,25",5:"1,00"}, total:"0,11"},
+  {id:1, name:"Pelaksana Layanan Contoh", opd:education, scores:{1:"1,25",5:"1,00"}, total:"0,11",
+    previousDate:"23 Nov 2026", change:"0,00", follow:"Cek daftar perhatian; bila stuck, pendampingan.",
+    audit:[
+      {date:"2026-11-01",month:"Nov 2026",score:"0,11",trend:"Awal pemantauan",count:9},
+      {date:"2026-12-01",month:"Des 2026",score:"0,11",trend:"Datar",count:1},
+    ]},
   {id:2, name:"pengembangan_aplikasi", opd:education, scores:{}, total:null},
-  {id:3, name:"PPID", opd:education, scores:{1:"1,25"}, total:"0,06"},
+  {id:3, name:"PPID", opd:education, scores:{1:"1,25"}, total:"0,06", follow:"—",
+    audit:[{date:"2026-11-01",month:"Nov 2026",score:"0,06",trend:"Awal pemantauan",count:2}]},
   {id:4, name:"Pelaksana Layanan Dukcapil", opd:population, scores:{}, total:null},
 ];
 export const auditDate = "10 Des 2026";

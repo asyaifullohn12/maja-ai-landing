@@ -37,7 +37,7 @@ const chart = ref("Radar");
 const view = ref("Ringkasan");
 const historySearch = ref("");
 const page = ref(null);
-const selectedService = computed(() => services.find(s => s.name === panel.value));
+
 const selectedMetric = computed(() => summary.find(s => s.label === panel.value));
 const selectedDomain = computed(() => domains.find(s => s.name === panel.value));
 const selectedIndicator = computed(() => indicators.find(s => s.name === panel.value));
@@ -145,16 +145,10 @@ async function show(name, back = false) {
           </div>
           <p>— Skor tidak tersedia</p>
         </div>
-        <div v-else-if="selectedDomain || selectedService" class="ld-details">
-          <template v-if="selectedService">
-            <p>{{selectedService.opd}}</p>
-            <div class="ld-item">Skor total <strong>{{selectedService.total ?? '—'}}</strong></div>
-            <p>— Skor tidak tersedia</p>
-          </template>
-          <h3>{{selectedDomain ? 'Indikator' : 'Skor Indikator'}}</h3>
-          <button v-for="item in indicators.filter(i=>!selectedDomain || i.domain===panel)" :key="item.id" @click="show(item.name)">
-            {{item.id}}. {{item.name}}
-            <strong v-if="selectedService">{{selectedService.scores[item.id] ?? '—'}}</strong><ChevronRight v-else/>
+        <div v-else-if="selectedDomain" class="ld-details">
+          <h3>Indikator</h3>
+          <button v-for="item in indicators.filter(i=>i.domain===panel)" :key="item.id" @click="show(item.name)">
+            {{item.id}}. {{item.name}}<ChevronRight/>
           </button>
         </div>
       </div>
