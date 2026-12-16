@@ -1,4 +1,5 @@
 <script setup>
+import DashboardLink from "./DashboardLink.vue";
 import {
   Landmark,
   ArrowUpRight,
@@ -40,8 +41,9 @@ defineProps({ signedIn: Boolean });
         bersama AI MAJA.
       </p>
       <div class="actions">
-        <a class="btn dark" :href="signedIn ? '/dashboard' : login">{{ signedIn ? "Dashboard" : "Masuk ke Platform" }} <ArrowUpRight /></a
-        ><a class="btn white" href="#dashboard">Lihat Contoh Dashboard</a>
+        <DashboardLink v-if="signedIn" class="btn dark" />
+        <a v-else class="btn dark" :href="login">Masuk ke Platform <ArrowUpRight /></a>
+        <a class="btn white" href="#dashboard">Lihat Contoh Dashboard</a>
       </div>
     </div>
     <div class="showcase" aria-hidden="true">
