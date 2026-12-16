@@ -1,30 +1,108 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import {
   BookOpen, BookText, Handshake, ChartNoAxesColumnIncreasing, Layers3, ListChecks,
-  FileText, Download, ChevronDown, FolderOpen, MessageSquareText, CircleHelp,
+  FileText, Download, ChevronDown, ChevronLeft, ChevronRight, FolderOpen, MessageSquareText, CircleHelp,
   Lightbulb, Eye, EyeOff, Copy, Check, ArrowUp, Files as FilesIcon,
 } from "lucide-vue-next";
 import { introduction, glossary, levels, steps, guides, templates, report, questions, reminders, faqs } from "./literacy";
 
 const shortcuts = [
-  ["pemdi", "Apa itu PEMDI?"], ["level", "Level Kematangan"], ["panduan", "Panduan PDF"],
-  ["template", "Template Dokumen"], ["laporan", "Contoh Laporan"], ["tanya", "Cara Bertanya"], ["faq", "FAQ"],
+  ["pemdi", "Apa itu PEMDI?"], ["kamus", "Kamus Istilah"], ["level", "Level Kematangan"],
+  ["mulai", "Mulai dari Mana?"], ["sosialisasi", "Dokumen Sosialisasi"], ["panduan", "Panduan PDF"],
+  ["template", "Template Dokumen"], ["laporan", "Contoh Laporan"], ["tanya", "Cara Bertanya"],
+  ["ingat", "Yang Perlu Diingat"], ["faq", "FAQ"], ["industri", "Ajakan Industri"],
 ];
+const contents = ref(null);
+const track = ref(null);
+const active = ref("pemdi");
+const atStart = ref(true);
+const atEnd = ref(false);
+let sections = [];
+let frame = 0;
+let observer;
+let preferred = "";
+
+function updateEdges() {
+  const el = track.value;
+  atStart.value = el.scrollLeft < 2;
+  atEnd.value = el.scrollWidth - el.clientWidth - el.scrollLeft < 2;
+}
+function slide(direction) {
+  const el = track.value;
+  el.scrollBy({ left:direction * el.clientWidth * .8 });
+}
+function reveal(id) {
+  const el = track.value;
+  const button = el.querySelector('[aria-controls="' + id + '"]');
+  el.scrollTo({ left:button.offsetLeft - (el.clientWidth - button.offsetWidth) / 2 });
+}
+function syncReading() {
+  frame = 0;
+  const nav = contents.value;
+  const offset = parseFloat(getComputedStyle(nav).top) + nav.offsetHeight;
+  const line = offset + Math.min(112, Math.max(24, (window.innerHeight - offset) * .16));
+  const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const positions = sections.map(section => section.getBoundingClientRect().top);
+  let index = 0;
+  for (let i = 1; i < positions.length; i++) {
+    if (positions[i] > line) break;
+    if (positions[i] > positions[index] + 1) index = i;
+  }
+  // Side-by-side sections share a reading position. Respect the chosen column.
+  const choice = sections.findIndex(section => section.id === preferred);
+  if (bottom) {
+    index = choice >= 0 && positions[choice] >= offset - 2 && positions[choice] < window.innerHeight
+      ? choice : sections.length - 1;
+  } else if (choice >= 0 && Math.abs(positions[choice] - positions[index]) < 2) {
+    index = choice;
+  }
+  const id = sections[index].id;
+  if (active.value !== id) {
+    active.value = id;
+    reveal(id);
+  }
+}
+function scheduleReading() {
+  if (!frame) frame = requestAnimationFrame(syncReading);
+}
+function preferPanel(event) {
+  const section = event.target.closest("section[id]");
+  if (section) {
+    preferred = section.id;
+    scheduleReading();
+  }
+}
+onMounted(() => {
+  sections = shortcuts.map(([id]) => document.getElementById(id));
+  observer = new ResizeObserver(() => {
+    updateEdges();
+    reveal(active.value);
+    scheduleReading();
+  });
+  observer.observe(track.value);
+  observer.observe(contents.value.parentElement);
+  window.addEventListener("scroll", scheduleReading, {passive:true});
+  window.addEventListener("resize", scheduleReading);
+});
+onBeforeUnmount(() => {
+  observer.disconnect();
+  cancelAnimationFrame(frame);
+  window.removeEventListener("scroll", scheduleReading);
+  window.removeEventListener("resize", scheduleReading);
+});
 const guide = ref(0);
 const current = computed(() => guides[guide.value]);
 const preview = ref(false);
 const expanded = ref(0);
 const copied = ref(-1);
 const message = ref("");
-function jumpFromSelect(event) {
-  jump(event.target.value);
-  event.target.value = "";
-}
 function jump(id) {
+  preferred = id;
   const target = document.getElementById(id);
-  target.focus({preventScroll:true});
-  target.scrollIntoView({block:"start"});
+  target.focus({ preventScroll:true });
+  target.scrollIntoView({ block:"start" });
+  scheduleReading();
 }
 async function copyExample(i) {
   try {
@@ -38,7 +116,7 @@ async function copyExample(i) {
 </script>
 
 <template>
-  <div class="literacy">
+  <div class="literacy" @focusin="preferPanel" @pointerdown="preferPanel">
     <div class="page-title" id="awal" tabindex="-1"><h1>Literasi Digital</h1></div>
     <section class="reading-cover">
       <h2>Siap menghadapi penilaian PEMDI?</h2>
@@ -47,20 +125,21 @@ async function copyExample(i) {
         <span><Layers3/>7 Aspek</span><span><ListChecks/>20 Indikator</span><span><ChartNoAxesColumnIncreasing/>5 Level Kematangan</span>
       </div>
     </section>
-    <div class="jump-list" role="group" aria-label="Daftar isi">
-      <button v-for="[id,label] in shortcuts" :key="id" @click="jump(id)">{{label}}</button>
-    </div>
-    <span class="jump-select ld-select"><select aria-label="Daftar isi" @change="jumpFromSelect">
-      <option disabled selected value="">Daftar isi</option>
-      <option v-for="[id,label] in shortcuts" :key="id" :value="id">{{label}}</option>
-    </select><ChevronDown :size="17"/></span>
+    <nav class="contents" ref="contents" aria-label="Daftar isi">
+      <button class="ld-icon" aria-label="Geser daftar isi ke kiri" :disabled="atStart" @click="slide(-1)"><ChevronLeft/></button>
+      <div class="jump-list" ref="track" @scroll.passive="updateEdges">
+        <button v-for="[id,label] in shortcuts" :key="id" :aria-controls="id"
+          :aria-current="active===id?'location':null" @click="jump(id)">{{label}}</button>
+      </div>
+      <button class="ld-icon" aria-label="Geser daftar isi ke kanan" :disabled="atEnd" @click="slide(1)"><ChevronRight/></button>
+    </nav>
     <div class="reading-pair">
       <section id="pemdi" tabindex="-1" class="ld-panel">
         <h2><BookOpen/>Apa itu PEMDI?</h2>
         <p>PEMDI (Pemerintah Digital) adalah cara pemerintah memakai teknologi digital agar layanan publik lebih cepat, mudah, dan transparan. Indeks PEMDI adalah “rapor” yang mengukur seberapa matang sebuah instansi dalam menyelenggarakannya.</p>
         <dl><div v-for="[q,a] in introduction" :key="q"><dt>{{q}}</dt><dd>{{a}}</dd></div></dl>
       </section>
-      <section class="ld-panel">
+      <section id="kamus" tabindex="-1" class="ld-panel">
         <h2><BookText/>Kamus Istilah</h2>
         <dl class="glossary"><div v-for="[name,meaning] in glossary" :key="name"><dt>{{name}}</dt><dd>{{meaning}}</dd></div></dl>
       </section>
@@ -79,11 +158,11 @@ async function copyExample(i) {
       </ol>
     </section>
     <div class="reading-pair">
-      <section class="ld-panel">
+      <section id="mulai" tabindex="-1" class="ld-panel">
         <h2><ListChecks/>Mulai dari mana?</h2>
         <ol class="how"><li v-for="(text,i) in steps" :key="i"><span class="n">{{i+1}}</span>{{text}}</li></ol>
       </section>
-      <section class="ld-panel">
+      <section id="sosialisasi" tabindex="-1" class="ld-panel">
         <h2><FilesIcon/>Dokumen Sosialisasi</h2>
         <p>Materi sosialisasi PEMDI yang dapat diunduh.</p>
         <div class="absent"><FolderOpen/>Dokumen sosialisasi belum tersedia.</div>
@@ -136,7 +215,7 @@ async function copyExample(i) {
         <p role="status">{{message}}</p>
       </section>
     </div>
-    <section class="ld-panel">
+    <section id="ingat" tabindex="-1" class="ld-panel">
       <h2><Lightbulb/>Yang Perlu Diingat</h2>
       <ul><li v-for="r in reminders" :key="r">{{r}}</li></ul>
     </section>
@@ -149,7 +228,7 @@ async function copyExample(i) {
         <p :id="'answer-'+i" v-show="expanded===i">{{a}}</p>
       </div>
     </section>
-    <section class="ld-panel credit" aria-labelledby="credit-title">
+    <section id="industri" tabindex="-1" class="ld-panel credit" aria-labelledby="credit-title">
       <h2 id="credit-title"><Handshake/>Ajakan Industri 2026</h2>
       <p>MAJA AI lahir dari kolaborasi perguruan tinggi dan industri untuk membantu pemerintah daerah menyiapkan penilaian PEMDI dengan lebih mudah.</p>
       <dl>
@@ -168,7 +247,10 @@ async function copyExample(i) {
   --reading-gap:clamp(16px,1.6vw,24px);
   --reading-pad:clamp(18px,2vw,30px);
   display:grid; gap:var(--reading-gap); grid-template-columns:minmax(0,1fr); }
-.literacy [tabindex] { scroll-margin-top:calc(var(--bar) + 18px); }
+.literacy { --toc-height:56px; }
+.literacy :is(section[tabindex],section button,section a,.back-start) {
+  scroll-margin-top:calc(var(--bar) + var(--toc-height) + 16px);
+}
 .literacy h2, .facts, .facts span, .guide-row, .guide-row div, .guide-row a, .example, .faq-row button, .how li {
   display:flex; gap:10px; align-items:center;
 }
@@ -198,10 +280,31 @@ async function copyExample(i) {
 .facts { margin-top:22px; flex-wrap:wrap; gap:15px 24px; }
 .facts span { gap:7px; font-weight:530; }
 .facts svg { width:19px; height:19px; }
-.jump-select { display:none; }
-.jump-list { display:flex; gap:3px 7px; flex-wrap:wrap; border-bottom:1px solid var(--edge); padding-bottom:10px; }
-.jump-list button { color:var(--deep); font-weight:540; padding:9px 10px; font-size:.82rem; }
-.jump-list button:hover { background:var(--tint); }
+.literacy .contents {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px;
+  position:sticky; top:var(--bar); z-index:4; align-self:start;
+  height:var(--toc-height); padding:5px; background:white;
+  border:1px solid var(--edge); border-radius:14px; box-shadow:0 3px 12px #163e7110;
+}
+.contents button { scroll-margin-top:0; }
+.contents .ld-icon:disabled { opacity:.32; cursor:default; background:none; }
+.jump-list {
+  display:flex; align-items:center; gap:4px; position:relative; overflow-x:auto;
+  scroll-behavior:smooth; scrollbar-width:none; overscroll-behavior-x:contain;
+}
+.jump-list::-webkit-scrollbar { display:none; }
+.jump-list button {
+  position:relative; flex:none; white-space:nowrap; padding:0 13px; min-height:42px;
+  color:var(--sub); font-size:.855rem; font-weight:560;
+}
+.jump-list button:hover { background:var(--pale); color:var(--deep); }
+.jump-list button[aria-current] { background:#eaf3ff; color:var(--deep); }
+.jump-list button[aria-current]::after {
+  content:""; position:absolute; bottom:0; left:13px; right:13px;
+  height:3px; border-radius:3px; background:var(--blue);
+}
+.jump-list button:focus-visible { outline-offset:-3px; }
+@media(prefers-reduced-motion:reduce) { .jump-list { scroll-behavior:auto; } }
 .guide-row button { min-height:44px; }
 .reading-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--reading-gap); }
 dl { margin-top:20px; }
@@ -303,7 +406,7 @@ li::marker { color:var(--blue); }
   .guide-row div { flex-wrap:wrap; gap:14px; }
   .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
   .facts span { text-align:center; flex-direction:column; align-self:start; gap:5px; text-wrap:balance; }
-  .jump-list { display:none; }
-  .jump-select { display:block; }
+  .literacy .contents { gap:0; padding-inline:0; }
+  .jump-list button { padding-inline:10px; font-size:.81rem; }
 }
 </style>
