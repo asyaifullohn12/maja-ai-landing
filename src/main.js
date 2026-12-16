@@ -5,6 +5,8 @@ import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import App from "./App.vue";
 
+const loader = document.getElementById("dashboard-loading");
+
 async function mountDashboard() {
   const login = () => location.replace("/login");
   async function check() {
@@ -12,13 +14,15 @@ async function mountDashboard() {
     if (!session) login();
     return session;
   }
-  const session = await check();
-  if (!session) return;
-  const [{ default: Overview }, { profile }] = await Promise.all([
-    import("./pimpinan/Overview.vue"), import("./pimpinan/profile.js")
+  const [session, { default: Overview }, { profile }] = await Promise.all([
+    check(), import("./pimpinan/Overview.vue"), import("./pimpinan/profile.js")
   ]);
+  if (!session) return;
   Object.assign(profile, session.profile, { email: session.email });
   createApp(Overview).mount("#app");
+  requestAnimationFrame(() => {
+    loader.className = "leaving";
+  });
   setTimeout(login, session.expires - Date.now());
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   document.addEventListener("visibilitychange", () => {
@@ -26,8 +30,16 @@ async function mountDashboard() {
   });
 }
 
-if (/^\/(dashboard|pengaturan|riwayat|literasi|profil)\/?$/.test(location.pathname)) {
-  mountDashboard();
+if (loader.classList.contains("active")) {
+  mountDashboard().catch(() => {
+    loader.querySelector(".track").hidden = true;
+    loader.querySelector("span").textContent = "Dashboard gagal dimuat.";
+    loader.querySelector("a").hidden = false;
+  });
 } else {
+  // Restore the landing page when the browser brings it back from its cache.
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) loader.className = "";
+  });
   createApp(App).mount("#app");
 }

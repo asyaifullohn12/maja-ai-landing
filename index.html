@@ -10,8 +10,39 @@
     />
     <link rel="icon" href="/maja.png" />
     <title>AI MAJA · Governance Intelligence</title>
+    <style>
+      #dashboard-loading {
+        position: fixed; inset: 0; z-index: 10000; display: grid; place-content: center;
+        justify-items: center; gap: 16px; background: #f5f8fd; color: #0a1f3d;
+        font: 500 15px/1.5 Arial, sans-serif; text-align: center;
+        opacity: 0; visibility: hidden;
+      }
+      #dashboard-loading.active { opacity: 1; visibility: visible; }
+      #dashboard-loading strong { display: flex; align-items: center; gap: 10px; font: 700 23px Arial, sans-serif; }
+      #dashboard-loading .track { width: min(208px, 70vw); height: 4px; border-radius: 4px; overflow: hidden; background: #d7e4f5; }
+      #dashboard-loading .track::after { content: ""; display: block; width: 42%; height: 100%; background: #0f55b5; border-radius: inherit; }
+      #dashboard-loading a { color: #0a3f94; text-decoration: underline; }
+      @media (prefers-reduced-motion: no-preference) {
+        #dashboard-loading.active .track::after { animation: dashboard-progress 1.15s ease-in-out infinite alternate; }
+        @keyframes dashboard-progress { to { transform: translateX(138%); } }
+        #dashboard-loading.leaving { transition: opacity .22s ease, visibility 0s .22s; pointer-events: none; }
+        #dashboard-loading.entering { transition: opacity .14s ease; }
+      }
+    </style>
   </head>
   <body>
+    <div id="dashboard-loading" role="status" aria-live="polite">
+      <strong><img src="/maja.png" width="42" height="42" alt="">AI MAJA</strong>
+      <div class="track" aria-hidden="true"></div>
+      <span>Memuat dashboard…</span>
+      <a hidden href="">Coba lagi</a>
+    </div>
+    <script>
+      // Paint before Vue, the session request and the dashboard bundle are ready.
+      if (/^\/(dashboard|pengaturan|riwayat|literasi|profil)\/?$/.test(location.pathname)) {
+        document.getElementById("dashboard-loading").className = "active";
+      }
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
