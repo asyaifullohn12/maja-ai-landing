@@ -87,7 +87,7 @@ document.querySelector('meta[name="description"]').content = props.isLogin
             <button class="eye" type="button" aria-controls="demo-password"
               :aria-label="visible ? 'Sembunyikan password' : 'Tampilkan password'"
               @mousedown.prevent @click="visible = !visible">
-              <component :is="visible ? EyeOff : Eye" :size="19" aria-hidden="true" />
+              <component :is="visible ? Eye : EyeOff" :size="19" aria-hidden="true" />
             </button>
           </div>
           <div class="options">
