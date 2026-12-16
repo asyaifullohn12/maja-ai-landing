@@ -1,5 +1,5 @@
 // Store only public fallback resources. Never cache authenticated pages or API data.
-const cacheName = "maja-status-v2";
+const cacheName = "maja-status-v3";
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
@@ -8,7 +8,7 @@ self.addEventListener("install", event => {
   })());
 });
 self.addEventListener("activate", event => event.waitUntil((async () => {
-  await caches.delete("maja-status-v1");
+  await Promise.all(["maja-status-v1", "maja-status-v2"].map(key => caches.delete(key)));
   await self.clients.claim();
 })()));
 self.addEventListener("fetch", event => {
@@ -33,6 +33,10 @@ self.addEventListener("fetch", event => {
     if (!page) return response || Response.error();
     const state = !navigator.onLine ? "offline" : "error";
     const html = (await page.text()).replace('data-state=""', 'data-state="' + state + '"');
-    return new Response(html, {status:503, headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+    const headers = new Headers({"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"});
+    for (const key of ["Content-Security-Policy", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy"]) {
+      if (page.headers.has(key)) headers.set(key, page.headers.get(key));
+    }
+    return new Response(html, {status:503, headers});
   })());
 });

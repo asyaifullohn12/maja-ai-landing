@@ -17,7 +17,7 @@ function limited(ip) {
   const now = Date.now();
   for (const [key, value] of attempts) if (value.until <= now) attempts.delete(key);
   const entry = attempts.get(ip) || { count: 0, until: now + minute };
-  if (attempts.size >= 5000 || entry.count >= 6 || busy >= 3) return true;
+  if (attempts.size >= 5000 || entry.count >= 6) return true;
   entry.count++;
   attempts.set(ip, entry);
   return false;
@@ -59,6 +59,8 @@ async function handle(req, res, config) {
   }
   const [email, initialSalt, initialHash, key] = (config || "").trim().split(":");
   if (!email || !initialSalt || initialHash?.length !== 128 || key?.length !== 64) return end(503);
+  if (req.method !== "GET" && (req.headers["content-type"] !== "application/json" ||
+      Number(req.headers["content-length"]) > 2048)) return end(400);
   const signedIn = req.method !== "POST";
   const cookie = req.headers.cookie?.split(/; */).find(c => c.startsWith(name + "="));
   const [expires, id, signature] = cookie?.slice(name.length + 1).split(".") || [];
@@ -73,18 +75,19 @@ async function handle(req, res, config) {
   const sign = value => createHmac("sha256", key).update(salt + "." + value).digest("base64url");
   if (signedIn && !equal(signature, sign(expires + "." + id))) return end(401);
   if (req.method === "GET") return end(200, { email, profile, expires: Number(expires) });
-  if (req.headers["content-type"] !== "application/json" || Number(req.headers["content-length"]) > 2048) return end(400);
   let body;
   try {
     body = req.body;
     if (body === undefined) {
-      let raw = "";
+      const chunks = [];
+      let bytes = 0;
       for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 2048) return end(413);
+        bytes += chunk.length;
+        if (bytes > 2048) return end(413);
+        chunks.push(chunk);
       }
-      body = JSON.parse(raw);
-    }
+      body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    } else if (Buffer.byteLength(JSON.stringify(body)) > 2048) return end(413);
   } catch { return end(400); }
   if (signedIn && body?.action === "profile") {
     const updated = {};
@@ -104,6 +107,8 @@ async function handle(req, res, config) {
     if (limited(ip)) return end(429);
   } else if (typeof body?.email !== "string" || body.email.trim().toLowerCase() !== email) return end(401);
   if (typeof body?.password !== "string" || body.password.length > 128) return end(401);
+  // Check immediately before starting scrypt, after the asynchronous storage read.
+  if (busy >= 3) return end(429);
   const options = { N: 32768, maxmem: 67108864 };
   busy++;
   try {

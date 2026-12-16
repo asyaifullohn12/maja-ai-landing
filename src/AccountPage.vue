@@ -1,4 +1,5 @@
 <script setup>
+import { sessionRequest } from "./session";
 import { onMounted, ref } from "vue";
 import { ArrowLeft, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-vue-next";
 import AccountToast from "./AccountToast.vue";
@@ -35,7 +36,7 @@ async function signIn() {
     if (btoa(String.fromCharCode(...new Uint8Array(fingerprint))) !== "tvOIRb9CeKgUu/vP/s6b70nX7ltd+04mlx6Ln54/Vag=") {
       error.value = "Gunakan akun demo Pimpinan.";
     } else {
-      const response = await fetch("/api/session", {
+      const response = await sessionRequest({
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Maja": "demo" },
         body: JSON.stringify({ email: address, password: password.value, remember: remember.value }),

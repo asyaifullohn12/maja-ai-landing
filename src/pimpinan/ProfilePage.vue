@@ -1,5 +1,5 @@
 <script setup>
-import { clearSessionHint } from "../session";
+import { clearSessionHint, sessionRequest } from "../session";
 import { computed, ref } from "vue";
 import { UserRound, KeyRound, LockKeyhole, Save, Eye, EyeOff, MapPin, Info } from "lucide-vue-next";
 import AccountToast from "../AccountToast.vue";
@@ -29,7 +29,7 @@ function notify(message) {
 async function update(payload) {
   pending.value = true;
   try {
-    const response = await fetch("/api/session", {
+    const response = await sessionRequest({
       method: "PATCH",
       headers: { "Content-Type": "application/json", "X-Maja": "demo" },
       body: JSON.stringify(payload),

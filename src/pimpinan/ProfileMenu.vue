@@ -1,5 +1,5 @@
 <script setup>
-import { clearSessionHint } from "../session";
+import { clearSessionHint, sessionRequest } from "../session";
 import { ref, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { ChevronDown, UserRound, LogOut } from "lucide-vue-next";
 
@@ -33,7 +33,7 @@ async function logout() {
   pending.value = true;
   failed.value = false;
   try {
-    const response = await fetch("/api/session", { method: "DELETE", headers: { "X-Maja": "demo" } });
+    const response = await sessionRequest({ method: "DELETE", headers: { "X-Maja": "demo" } });
     if (response.ok) {
       clearSessionHint();
       location.replace("/login");

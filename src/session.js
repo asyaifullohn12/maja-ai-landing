@@ -17,26 +17,34 @@ function rememberExpiry(expires) {
   catch { /* Fall back to server verification. */ }
 }
 
-export async function readSession() {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
-  try {
-    const response = await fetch("/api/session", { cache: "no-store", signal: controller.signal });
-    if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
-      const session = await response.json();
-      if (session.email && session.expires > Date.now()) {
-        rememberExpiry(session.expires);
-        return session;
-      }
+export function sessionRequest(options = {}) {
+  return fetch("/api/session", {
+    ...options, cache: "no-store", redirect: "error", credentials: "same-origin",
+    signal: AbortSignal.timeout?.(20000),
+  });
+}
+
+let pending;
+export function readSession() {
+  // Focus, storage and page restoration can fire together.
+  pending ??= verifySession().finally(() => { pending = undefined; });
+  return pending;
+}
+
+async function verifySession() {
+  const response = await sessionRequest();
+  if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+    const session = await response.json();
+    if (session.email && session.expires > Date.now()) {
+      rememberExpiry(session.expires);
+      return session;
     }
-    if (response.status === 401) {
-      clearSessionHint();
-      return null;
-    }
-    throw new Error("Session service unavailable");
-  } finally {
-    clearTimeout(timeout);
   }
+  if (response.status === 401) {
+    clearSessionHint();
+    return null;
+  }
+  throw new Error("Session service unavailable");
 }
 
 export function useSignedIn({ useHint = true } = {}) {
