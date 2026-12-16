@@ -1,18 +1,18 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import {
-  Files, Scale, ListChecks, MessageSquareText, Target, Search, Eye, RefreshCw,
+  Files, Scale, ListChecks, MessageSquareText, Target, Search, Eye, RotateCcw, ChevronDown,
   ChevronLeft, ChevronRight, X, FolderOpen, LockKeyhole,
 } from "lucide-vue-next";
 import { indicators, summary } from "./data";
 import { agents, assessment, aspects } from "./settingsData";
 
 const steps = [
-  ["Dokumen Perencanaan", Files, "Dokumen Perencanaan (RPJMN & RPJMD)", "Upload dokumen Perencanaan RPJMN dan RPJMD"],
-  ["Dasar Hukum Indikator", Scale, "Dasar Hukum", "Upload dokumen Dasar Hukum untuk Indikator"],
-  ["Edit Indikator", ListChecks, "Edit Indikator", "Sesuaikan Indikator jika ada perubahan"],
+  ["Dokumen Perencanaan", Files, "Dokumen Perencanaan (RPJMN & RPJMD)", "Upload dokumen perencanaan RPJMN dan RPJMD."],
+  ["Dasar Hukum Indikator", Scale, "Dasar Hukum", "Upload dokumen dasar hukum untuk indikator."],
+  ["Edit Indikator", ListChecks, "Edit Indikator", "Sesuaikan indikator jika ada perubahan."],
   ["Rekomendasi Prompt", MessageSquareText, "Rekomendasi Prompt", "Kelola saran prompt yang dipakai agent saat menyusun rekomendasi tindak lanjut."],
-  ["Target Nasional", Target, "Mengatur Nilai Skor Target Nasional", "Target Nasional Pemdi 2026"],
+  ["Target Nasional", Target, "Mengatur Nilai Skor Target Nasional", "Target nasional PEMDI 2026"],
 ];
 const step = ref(0);
 const section = computed(() => steps[step.value]);
@@ -60,12 +60,12 @@ function resetList() {
     <p><LockKeyhole :size="15"/>Anda dapat melihat data pengaturan. Menambah, mengubah, dan menghapus hanya bisa dilakukan administrator.</p>
   </div>
   <div class="steps" role="group" aria-label="Langkah pengaturan">
-    <button v-for="([label],i) in steps" :key="label" :aria-pressed="step===i" @click="step=i">
-      <span>{{i+1}}</span>{{label}}
+    <button v-for="([label,icon],i) in steps" :key="label" :aria-pressed="step===i" @click="step=i">
+      <component :is="icon" :size="18"/>{{label}}
     </button>
   </div>
   <label class="step-compact">Langkah pengaturan
-    <select v-model="step"><option v-for="([label],i) in steps" :key="i" :value="i">{{i+1}}. {{label}}</option></select>
+    <span class="ld-select"><select v-model="step"><option v-for="([label],i) in steps" :key="i" :value="i">{{i+1}}. {{label}}</option></select><ChevronDown :size="17"/></span>
   </label>
   <section class="ld-panel section-body" :key="step" aria-labelledby="setting-name">
     <div class="section-label">
@@ -75,13 +75,13 @@ function resetList() {
     <template v-if="step<2">
       <div v-if="step===1" class="fields">
         <label>Indikator
-          <select v-model="legal">
+          <span class="ld-select"><select v-model="legal">
             <option v-for="(item,i) in indicators" :key="item.id" :value="i">{{item.id}}. {{item.agent}}</option>
-          </select>
+          </select><ChevronDown :size="17"/></span>
         </label>
       </div>
       <div class="section-caption" aria-live="polite">
-        <h3>{{step===0?'Dokumen yang sudah diunggah':'Dasar Hukum Indikator '+indicators[legal].id}}</h3>
+        <h3>{{step===0?'Dokumen yang Sudah Diunggah':'Dasar Hukum Indikator '+indicators[legal].id}}</h3>
         <p v-if="step===1">{{indicators[legal].agent}}</p>
       </div>
       <div class="ld-grid">
@@ -94,11 +94,11 @@ function resetList() {
 
     <template v-else-if="step===2">
       <div class="fields">
-        <label>Cari indikator<span class="ld-input"><Search :size="17"/><input type="search" placeholder="Cari indikator..." v-model="query"></span></label>
-        <label>Filter aspek<select v-model="aspect"><option value="">Semua aspek</option><option v-for="a in aspects" :key="a">{{a}}</option></select></label>
-        <button class="ld-icon reload" aria-label="Muat ulang daftar indikator" title="Muat ulang daftar indikator" @click="resetList"><RefreshCw/></button>
+        <label>Cari indikator<span class="ld-input"><Search :size="17"/><input type="search" placeholder="Cari indikator…" v-model="query"></span></label>
+        <label>Filter aspek<span class="ld-select"><select v-model="aspect"><option value="">Semua aspek</option><option v-for="a in aspects" :key="a">{{a}}</option></select><ChevronDown :size="17"/></span></label>
+        <button class="ld-icon reload" aria-label="Atur ulang filter indikator" title="Atur ulang filter indikator" @click="resetList"><RotateCcw :size="18"/></button>
       </div>
-      <h3 id="assessment-title" tabindex="-1">Daftar indikator penilaian</h3>
+      <h3 id="assessment-title" tabindex="-1">Daftar Indikator Penilaian</h3>
       <div class="ld-grid">
         <table class="indicator-table">
           <thead><tr><th>Indikator</th><th class="aspect">Aspek</th><th>Status</th><th class="end">Action</th></tr></thead>
@@ -106,7 +106,7 @@ function resetList() {
             <tr v-for="a in filtered.slice(offset,offset+pageSize)" :key="a.code">
               <th scope="row">{{a.name}}<small>{{a.code}}<span> · {{a.aspect}}</span></small></th>
               <td class="aspect">{{a.aspect}}</td><td><span class="active-status">{{a.status}}</span></td>
-              <td class="end"><button class="ld-icon" :aria-label="'Lihat '+a.name" @click="detail(a)"><Eye/></button></td>
+              <td class="end"><button class="ld-icon" :aria-label="'Lihat '+a.name" title="Lihat detail indikator" @click="detail(a)"><Eye :size="18"/></button></td>
             </tr>
             <tr v-if="!filtered.length"><td colspan="4">
               <div class="blank-data">Indikator tidak ditemukan.<button class="ld-link" @click="resetList">Atur ulang filter</button></div>
@@ -126,13 +126,13 @@ function resetList() {
 
     <template v-else-if="step===3">
       <div class="fields">
-        <label>Agent<select v-model="agent" title="Pilih agent">
+        <label>Agent<span class="ld-select"><select v-model="agent" title="Pilih agent">
           <option v-for="(a,i) in agents" :key="a.name" :value="i">{{a.name}}</option>
-        </select></label>
-        <label>Cari saran prompt<span class="ld-input"><Search :size="17"/><input type="search" v-model="promptSearch" placeholder="Cari prompt..."></span></label>
-        <button class="ld-icon reload" title="Muat ulang daftar saran" aria-label="Muat ulang daftar saran" @click="resetList"><RefreshCw/></button>
+        </select><ChevronDown :size="17"/></span></label>
+        <label>Cari saran prompt<span class="ld-input"><Search :size="17"/><input type="search" v-model="promptSearch" placeholder="Cari prompt…"></span></label>
+        <button class="ld-icon reload" title="Hapus pencarian saran" aria-label="Hapus pencarian saran" @click="resetList"><RotateCcw :size="18"/></button>
       </div>
-      <h3>Saran prompt: {{agents[agent].name}}</h3>
+      <h3>Saran Prompt: {{agents[agent].name}}</h3>
       <div class="ld-grid">
         <table>
           <thead><tr><th>Prompt</th><th class="end">Action</th></tr></thead>
@@ -162,7 +162,7 @@ function resetList() {
   </section>
   <dialog ref="dialog" aria-labelledby="detail-title" @click.self="dialog.close()">
     <div class="ld-inner">
-      <div class="ld-dialog-head"><h2 id="detail-title">Detail indikator</h2><button class="ld-icon" aria-label="Tutup dialog" @click="dialog.close()"><X/></button></div>
+      <div class="ld-dialog-head"><h2 id="detail-title">Detail Indikator</h2><button class="ld-icon" aria-label="Tutup dialog" @click="dialog.close()"><X/></button></div>
       <dl class="detail-list" v-if="selected">
         <div v-for="([name,value]) in [
           ['Nama indikator',selected.name],['Aspek',selected.aspect],['Kode',selected.code],['Urutan',selected.order],

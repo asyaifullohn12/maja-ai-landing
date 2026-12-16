@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { ArrowUpDown, ArrowDown, ArrowUp, ChevronRight, Search, SlidersHorizontal, List, Grid3X3, ChevronDown } from "lucide-vue-next";
+import { ArrowUpDown, ArrowDown, ArrowUp, ChevronRight, Search, Building2, List, Grid3X3, ChevronDown, Layers, RotateCcw } from "lucide-vue-next";
 import { indicators, domains, services } from "./data";
 
 const view = defineModel({type:String});
@@ -40,13 +40,13 @@ function reset(){
     </div>
     <div class="ld-filters">
       <label class="ld-input"><Search :size="17"/><input type="search" v-model="query" aria-label="Cari nama layanan" placeholder="Cari nama layanan…"></label>
-      <label class="ld-input"><SlidersHorizontal :size="15"/><select aria-label="Filter OPD" v-model="opd">
+      <label class="ld-input"><Building2 :size="17"/><select aria-label="Filter OPD" v-model="opd">
         <option value="">Semua OPD</option><option v-for="office in offices" :key="office">{{office}}</option>
       </select><ChevronDown :size="16"/></label>
-      <label v-if="matrix" class="ld-input"><select aria-label="Filter domain" v-model="domain">
+      <label v-if="matrix" class="ld-input"><Layers :size="17"/><select aria-label="Filter domain" v-model="domain">
         <option value="">Semua domain</option><option v-for="d in domains" :key="d.name">{{d.name}}</option>
       </select><ChevronDown :size="16"/></label>
-      <button v-if="query||opd||(matrix&&domain)" class="ld-link" @click="reset">Atur ulang</button>
+      <button v-if="query||opd||(matrix&&domain)" class="ld-link" @click="reset"><RotateCcw :size="16"/>Atur ulang</button>
     </div>
     <p v-if="matrix" class="ld-hint">Pilih nomor indikator untuk melihat rinciannya. Geser tabel untuk melihat kolom lainnya.</p>
     <div v-if="filtered.length" class="ld-grid" :key="view+domain" :class="{wide:matrix}"

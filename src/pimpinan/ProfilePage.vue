@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { UserRound, KeyRound, LockKeyhole, Save, Eye, EyeOff, MapPin, Info } from "lucide-vue-next";
 import AccountToast from "../AccountToast.vue";
-import { profile } from "./profile";
+import { profile, initials } from "./profile";
 
 const sections = [["Profil", UserRound], ["Ubah Kata Sandi", KeyRound]];
 const active = ref(0);
@@ -11,7 +11,7 @@ const editable = [["name", "Nama lengkap"], ["position", "Jabatan"], ["unit", "U
 const locked = [["role", "Peran"], ["region", "Wilayah"], ["email", "Email"]];
 const draft = ref({...profile});
 const dirty = computed(() => editable.some(([key]) => draft.value[key].trim() !== profile[key]));
-const initials = computed(() => profile.name.split(/\s+/).slice(0,2).map(s => Array.from(s)[0]).join("").toUpperCase());
+
 const feedback = ref("");
 
 const pending = ref(false);
@@ -139,7 +139,7 @@ function selectTab(index) {
       <div id="profile-panel-1" role="tabpanel" aria-labelledby="profile-tab-1" v-show="active===1">
         <form v-if="active===1" @submit.prevent="changePassword">
         <div class="password-fields">
-          <p style="grid-column:1/-1">Gunakan kata sandi khusus akun demo ini. Setelah disimpan, Anda perlu masuk kembali di semua perangkat.</p>
+          <p style="grid-column:1/-1"><Info :size="16"/>Gunakan kata sandi khusus akun demo ini. Setelah disimpan, Anda perlu masuk kembali di semua perangkat.</p>
           <div v-for="(label,i) in passwordFields" :key="label">
             <label :for="'password-'+i">{{label}}</label>
             <div class="control">
@@ -197,7 +197,7 @@ function selectTab(index) {
 .profile-body input[aria-invalid=true] { border-color:#b65139; }
 .profile-body small { color:#a63c28; display:block; margin-top:6px; }
 .control>svg,.control button { position:absolute; top:50%; transform:translateY(-50%); right:14px; color:#5b7090; }
-.control button { right:4px; width:38px; height:38px; }
+.control button { right:4px; width:40px; height:40px; }
 .control button:active { transform:translateY(-50%); }
 .profile-body p { display:flex; align-items:center; gap:7px; font-size:.81rem; }
 #email-note { margin:12px 0 0 calc(50% + 15px); }
@@ -212,7 +212,8 @@ function selectTab(index) {
 }
 .primary:hover:enabled { background:var(--deep); }
 .profile-buttons .primary:disabled { cursor:default; color:#536782; background:#e5edf7; }
-.cover h2 { overflow-wrap:anywhere; }
+.cover>div { min-width:0; }
+.cover p { flex-wrap:wrap; }
 @media(max-width:740px) {
   .profile-fields,.password-fields { grid-template-columns:1fr; gap:16px; }
   .profile-fields>div,.password-fields { gap:16px; }
@@ -232,6 +233,6 @@ function selectTab(index) {
   .profile-body,.cover { padding:16px 12px; }
   .cover p { font-size:.7rem; }
   .cover p span { margin:0 2px; }
-  .ld-switch button svg { display:none; }
+  .ld-switch button { font-size:.76rem; gap:4px; padding-inline:4px; }
 }
 </style>

@@ -35,12 +35,12 @@ export const benefits = [
   [
     Sparkles,
     "Bantuan AI untuk Perencanaan",
-    "Menyintesis perencanaan Pemdi dan memetakan kebutuhan serta dokumen pendukungnya.",
+    "Menyintesis perencanaan PEMDI dan memetakan kebutuhan serta dokumen pendukungnya.",
   ],
   [
     BookOpen,
     "Literasi yang Terus Berjalan",
-    "Agen khusus menjawab pertanyaan seputar Pemdi dan tata kelolanya untuk seluruh pemangku kepentingan.",
+    "Agen khusus menjawab pertanyaan seputar PEMDI dan tata kelolanya untuk seluruh pemangku kepentingan.",
   ],
 ];
 export const roles = [
@@ -48,7 +48,7 @@ export const roles = [
     Landmark,
     "Dinas Kominfo",
     "Lead Sector",
-    "Lead Sector (Super Admin) yang mengelola platform dan mengoordinasi Pemdi provinsi.",
+    "Lead Sector (Super Admin) yang mengelola platform dan mengoordinasi PEMDI provinsi.",
     [
       "Mengelola indikator, target nasional, dan rekomendasi prompt",
       "Menambah dan menghapus dokumen perencanaan dan dasar hukum",
@@ -61,7 +61,7 @@ export const roles = [
     "Pimpinan",
     "Sekda, Gubernur, Bupati, atau Wali Kota.",
     [
-      "Ringkasan posisi Pemdi daerah",
+      "Ringkasan posisi PEMDI daerah",
       "Membaca pengaturan dan riwayat laporan",
       "Hanya membaca, tidak mengubah data",
     ],
@@ -93,7 +93,7 @@ export const modules = [
   [
     Layers,
     "Tujuh Domain Indikator",
-    "Tata Kelola, Penyelenggara, Data, Keamanan Pemdi, Teknologi Pemdi, Keterpaduan, dan Kepuasan. Setiap domain punya bukti dukung dan audit.",
+    "Tata Kelola, Penyelenggara, Data, Keamanan PEMDI, Teknologi PEMDI, Keterpaduan, dan Kepuasan. Setiap domain punya bukti dukung dan audit.",
     ["Bukti Dukung", "Audit", "Pengaturan Indikator"],
   ],
   [
@@ -110,8 +110,8 @@ export const modules = [
   ],
   [
     BookOpen,
-    "Literasi Pemdi",
-    "Agen khusus literasi yang menjelaskan konsep, regulasi, dan langkah peningkatan Pemdi secara berkelanjutan.",
+    "Literasi PEMDI",
+    "Agen khusus literasi yang menjelaskan konsep, regulasi, dan langkah peningkatan PEMDI secara berkelanjutan.",
     ["Agen Literasi", "Berbasis RPJMD"],
   ],
 ];
@@ -146,7 +146,7 @@ export const agents = [
   [
     ScanText,
     "Agen Sintesis Perencanaan",
-    "Merangkum dokumen perencanaan dan menyelaraskannya dengan tujuan Pemdi daerah.",
+    "Merangkum dokumen perencanaan dan menyelaraskannya dengan tujuan PEMDI daerah.",
     "RPJMD, renstra, rencana kerja",
     "Ringkasan dan keselarasan perencanaan",
     "Sintesis",
@@ -164,8 +164,8 @@ export const agents = [
   ],
   [
     BookOpen,
-    "Agen Literasi Pemdi",
-    "Menjawab pertanyaan pengguna tentang Pemdi, tata kelola, dan langkah peningkatannya.",
+    "Agen Literasi PEMDI",
+    "Menjawab pertanyaan pengguna tentang PEMDI, tata kelola, dan langkah peningkatannya.",
     "Pertanyaan pengguna",
     "Jawaban dan panduan dengan rujukan dokumen",
     "Literasi",
@@ -183,23 +183,23 @@ export const agents = [
 ];
 export const goals = [
   [
-    "Menjadi pusat monitoring dan peningkatan kelengkapan Maturity Level Pemdi.",
+    "Menjadi pusat monitoring dan peningkatan kelengkapan Maturity Level PEMDI.",
     "Modul Intelligent Governance",
   ],
   [
-    "Membantu menyintesis perencanaan Pemdi daerah.",
+    "Membantu menyintesis perencanaan PEMDI daerah.",
     "Agen Sintesis Perencanaan",
   ],
   [
-    "Memetakan kebutuhan dan dokumen pendukung dari perencanaan Pemdi.",
+    "Memetakan kebutuhan dan dokumen pendukung dari perencanaan PEMDI.",
     "Agen Pemetaan Kebutuhan",
   ],
   [
-    "Menjadi pusat literasi berkelanjutan bagi seluruh pemangku kepentingan Pemdi.",
-    "Agen Literasi Pemdi",
+    "Menjadi pusat literasi berkelanjutan bagi seluruh pemangku kepentingan PEMDI.",
+    "Agen Literasi PEMDI",
   ],
   [
-    "Memantau progres dan celah (gap) pengembangan Pemdi.",
+    "Memantau progres dan celah (gap) pengembangan PEMDI.",
     "Agen Monitoring Gap",
   ],
 ];
@@ -210,7 +210,7 @@ export const ecosystem = [
     "Data dan Dokumen",
     [
       "RPJMD dan dokumen perencanaan",
-      "Regulasi terkait Pemdi",
+      "Regulasi terkait PEMDI",
       "Data layanan digital",
       "Hasil asesmen",
     ],

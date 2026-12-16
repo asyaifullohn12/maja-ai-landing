@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
           label="Yang Anda Dapatkan"
           title="Semua Pihak Bekerja dari Data dan Dokumen"
           accent="yang Sama"
-          intro="Selama ini progres Pemdi tersebar di berbagai berkas dan grup pesan. AI MAJA mengumpulkannya di satu tempat, lengkap dengan hak akses sesuai peran."
+          intro="Selama ini progres PEMDI tersebar di berbagai berkas dan grup pesan. AI MAJA mengumpulkannya di satu tempat, lengkap dengan hak akses sesuai peran."
         />
         <div class="flow" ref="flowDiagram" :class="{ flowing: flowVisible }">
           <div>

@@ -42,7 +42,7 @@ export const guides = [
 ];
 
 export const templates = [
-  ["Surat Keputusan Tim Pemdi", "Dasar pembentukan tim koordinasi", "1 · Tata Kelola"],
+  ["Surat Keputusan Tim PEMDI", "Dasar pembentukan tim koordinasi", "1 · Tata Kelola"],
   ["SOP Layanan Digital", "Prosedur baku pengelolaan layanan", "1 · Tata Kelola"],
   ["Kebijakan Keamanan Informasi", "Aturan pengamanan aset informasi", "4 · Keamanan"],
   ["SOP Penanganan Insiden Siber", "Langkah saat terjadi insiden", "4 · Keamanan"],
@@ -60,7 +60,7 @@ export const questions = [
   ["Sebut indikatornya", "Apa saja bukti dukung untuk indikator Tata Kelola Data?"],
   ["Minta langkah konkret", "Buatkan langkah naik dari level 2 ke level 3."],
   ["Unggah dulu dokumennya", "Periksa SOP yang saya unggah, apakah sudah memenuhi kriteria?"],
-  ["Minta draf", "Buatkan draf SK Tim Pemdi untuk OPD kami."],
+  ["Minta draf", "Buatkan draf SK Tim PEMDI untuk OPD kami."],
 ];
 export const reminders = [
   "Selalu periksa ulang angka, nama, dan nomor peraturan sebelum dipakai.",

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { FileSearch, Search } from "lucide-vue-next";
+import { FileSearch, Search, ChevronDown } from "lucide-vue-next";
 import { domains } from "./data";
 const aspect = ref(0);
 const query = ref("");
@@ -9,16 +9,16 @@ const query = ref("");
 <template>
   <div class="page-title">
     <h1>Riwayat</h1>
-    <p>Riwayat hasil generate laporan indikator</p>
+    <p>Riwayat hasil generate laporan indikator.</p>
   </div>
   <div class="fields">
     <label>Pilih aspek
-      <select v-model="aspect" @change="query=''">
+      <span class="ld-select"><select v-model="aspect" @change="query=''">
         <option v-for="(d,i) in domains" :key="d.name" :value="i">Aspek {{i+1}} — {{d.name}} (0)</option>
-      </select>
+      </select><ChevronDown :size="17"/></span>
     </label>
     <label>Tahun
-      <select><option>Semua tahun</option></select>
+      <span class="ld-select"><select><option>Semua tahun</option></select><ChevronDown :size="17"/></span>
     </label>
   </div>
   <article class="ld-panel section-body">
@@ -28,7 +28,7 @@ const query = ref("");
         <div><h2>Aspek {{aspect+1}}</h2><p>{{domains[aspect].name}}</p></div>
       </div>
       <label class="ld-input">
-        <Search :size="17"/><input v-model="query" type="search" placeholder="Cari laporan..."
+        <Search :size="17"/><input v-model="query" type="search" placeholder="Cari laporan…"
           :aria-label="'Cari laporan pada '+domains[aspect].name"/>
       </label>
     </div>

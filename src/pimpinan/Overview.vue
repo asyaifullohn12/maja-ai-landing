@@ -1,8 +1,8 @@
 <script setup>
 import { ref, nextTick, computed, onBeforeUnmount } from "vue";
 import {
-  PanelLeftClose, PanelLeftOpen, Menu, X, Bot, ArrowLeft, ArrowRight,
-  Sparkles, Plus, Search, CalendarDays, MapPin, Gauge, Target, Files,
+  PanelLeftClose, PanelLeftOpen, Menu, X, ArrowLeft, ArrowRight,
+  Sparkles, Plus, Search, CalendarDays, MapPin, Gauge, Target, FileCheck2,
   ClipboardCheck, CircleAlert, FileClock, MessageSquareText, ChevronRight,
 } from "lucide-vue-next";
 import { navigation, domains, indicators, services, summary } from "./data";
@@ -40,7 +40,7 @@ const selectedService = computed(() => services.find(s => s.name === panel.value
 const selectedMetric = computed(() => summary.find(s => s.label === panel.value));
 const selectedDomain = computed(() => domains.find(s => s.name === panel.value));
 const selectedIndicator = computed(() => indicators.find(s => s.name === panel.value));
-const icons = [Gauge, Target, Files, ClipboardCheck];
+const icons = [Gauge, Target, FileCheck2, ClipboardCheck];
 function toggleDomain(name) {
   if (expanded.value.has(name)) expanded.value.delete(name);
   else expanded.value.add(name);
@@ -72,7 +72,7 @@ function go(event, path) {
 }
 
 function openChat(item = null) {
-  if (item) expanded.value.delete(item.domain);
+  if (item) expanded.value.add(item.domain);
   const hash = item ? "#agent-" + item.id : "#super-agent";
   if (location.hash === hash) chatKey.value++;
   else history.pushState(null, "", hash);
@@ -93,19 +93,19 @@ async function show(name, back = false) {
 <template>
   <div class="leader" :class="{ folded:collapsed }">
     <a class="skip" href="#overview" @click.prevent="page.focus()">Lewati ke konten utama</a>
-    <div class="ld-top">
-      <button class="ld-icon ld-mobile" aria-label="Buka menu" @click="show('Menu')"><Menu/></button>
+    <div class="ld-top" role="banner">
+      <button class="ld-icon ld-mobile" aria-haspopup="dialog" aria-label="Buka menu" @click="show('Menu')"><Menu/></button>
       <a class="ld-brand" href="/">
         <img alt="" src="/maja.png" width="37" height="37">
         <span>AI MAJA<small>Governance Intelligence</small></span>
       </a>
-      <button class="ld-icon ld-fold" :aria-expanded="!collapsed" aria-controls="agents"
+      <button :title="collapsed ? 'Buka panel kiri' : 'Tutup panel kiri'" class="ld-icon ld-fold" :aria-expanded="!collapsed" aria-controls="agents"
         :aria-label="collapsed ? 'Buka panel kiri' : 'Tutup panel kiri'" @click="collapsed=!collapsed">
         <PanelLeftOpen v-if="collapsed"/><PanelLeftClose v-else/>
       </button>
       <nav aria-label="Navigasi utama">
         <a v-for="[label,icon,path] in navigation" :key="path" :href="path" :aria-current="path===currentPath && !agent?'page':null" @click="go($event,path)">
-          <component :is="icon" :size="17"/>{{label}}
+          <component :is="icon" :size="18"/>{{label}}
         </a>
       </nav>
       <ProfileMenu :active="currentPath==='/profil' && !agent" @profile="go($event,'/profil')"/>
@@ -162,24 +162,24 @@ async function show(name, back = false) {
     <Teleport defer v-if="!collapsed || panel==='Menu'" :to="panel==='Menu'?'#ld-mobile-sidebar':'#ld-sidebar'">
       <div class="ld-tools">
         <button class="ld-super" :aria-current="agent==='super'?'page':null" @click="openChat()">
-          <Bot :size="21"/><span>Super Agent AI<small>Pusat layanan AI lintas sektor</small></span>
+          <Sparkles :size="20"/><span>Super Agent AI<small>Pusat layanan AI lintas sektor</small></span>
         </button>
         <h2>Sub Agent Skill</h2>
         <div v-for="d in domains" :key="d.name" class="ld-group">
           <button :aria-expanded="expanded.has(d.name)" :class="{chosen:agent?.domain===d.name}" @click="toggleDomain(d.name)">
             <component :is="d.icon" :size="18"/>
-            <span>{{d.name}}<small v-if="agent?.domain===d.name">{{agent.agent}}</small></span>
-            <ChevronRight :size="15"/>
+            <span>{{d.name}}<small v-if="agent?.domain===d.name && !expanded.has(d.name)">{{agent.agent}}</small></span>
+            <ChevronRight :size="16"/>
           </button>
           <div v-if="expanded.has(d.name)" class="ld-nested">
             <button v-for="item in indicators.filter(i=>i.domain===d.name)" :key="item.id"
               :aria-current="agent?.id===item.id?'page':null" @click="openChat(item)">
-              <span>{{item.id}}.</span> {{item.agent}}
+              <span>{{item.id}}</span> {{item.agent}}
             </button>
           </div>
         </div>
         <div class="ld-history">
-          <h2>Riwayat Chat <button @click="openChat()"><Plus :size="15"/>Baru</button></h2>
+          <h2>Riwayat Chat <button aria-label="Percakapan baru" @click="openChat()"><Plus :size="16"/>Baru</button></h2>
           <label class="ld-input"><Search :size="16"/><input type="search" v-model="historySearch" aria-label="Cari percakapan" placeholder="Cari percakapan…"></label>
           <p>{{historySearch?'Tidak ada percakapan yang cocok.':'Riwayat tidak tersedia untuk akun ini.'}}</p>
         </div>
@@ -195,8 +195,8 @@ async function show(name, back = false) {
         <div><MapPin :size="16"/> Kabupaten Malang <i></i> <CalendarDays :size="16"/>2026</div>
       </div>
       <div class="ld-metrics">
-        <button v-for="(m,i) in summary" :key="m.label" class="ld-panel" @click="show(m.label)">
-          <span class="ld-label"><component :is="icons[i]" :size="18"/>{{m.label}}</span>
+        <button v-for="(m,i) in summary" :key="m.label" class="ld-panel" aria-haspopup="dialog" @click="show(m.label)">
+          <span class="ld-label"><component :is="icons[i]" :size="19"/>{{m.label}}<ChevronRight :size="16"/></span>
           <span class="ld-number">{{m.value}}<span v-if="m.suffix">{{m.suffix}}</span></span>
           <span class="ld-note" :class="{status:i<2}">{{m.note}}</span>
         </button>

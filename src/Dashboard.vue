@@ -87,7 +87,7 @@ const panels = [
     ],
     noteTitle: "Ringkasan untuk Pimpinan",
     note: [
-      "Posisi Pemdi naik. Tiga layanan unggulan belum siap dinilai dan tujuh OPD masih di bawah target. Tindak lanjut disarankan pada layanan kependudukan terlebih dahulu.",
+      "Posisi PEMDI naik. Tiga layanan unggulan belum siap dinilai dan tujuh OPD masih di bawah target. Tindak lanjut disarankan pada layanan kependudukan terlebih dahulu.",
       "Isi dashboard eksekutif masih rancangan awal dan dapat disesuaikan dengan kebutuhan pimpinan.",
     ],
   },

@@ -1,21 +1,21 @@
 import {
-  Scale, Users, Database, ShieldCheck, Cpu, Workflow, Smile,
-  LayoutDashboard, Settings2, History, BookOpen,
+  Scale, Users, Database, ShieldCheck, Cpu, Network, MessageSquareHeart,
+  House, Settings, History, BookOpenText,
 } from "lucide-vue-next";
 
 export const navigation = [
-  ["Beranda", LayoutDashboard, "/dashboard"], ["Pengaturan", Settings2, "/pengaturan"],
-  ["Riwayat", History, "/riwayat"], ["Literasi Digital", BookOpen, "/literasi"],
+  ["Beranda", House, "/dashboard"], ["Pengaturan", Settings, "/pengaturan"],
+  ["Riwayat", History, "/riwayat"], ["Literasi Digital", BookOpenText, "/literasi"],
 ];
 
 export const domains = [
   ["Tata Kelola dan Manajemen", Scale, [
-    "Tingkat Kematangan Tata Kelola Pemdi",
+    "Tingkat Kematangan Tata Kelola PEMDI",
     "Tingkat Kematangan Manajemen Layanan Digital Pemerintah",
   ]],
   ["Penyelenggara", Users, [
-    "Tingkat Kematangan Sumber Daya Manusia Pemdi",
-    "Tingkat Kematangan Kolaborasi Pemdi",
+    "Tingkat Kematangan Sumber Daya Manusia PEMDI",
+    "Tingkat Kematangan Kolaborasi PEMDI",
   ]],
   ["Data", Database, [
     "Tingkat Kematangan Tata Kelola Data",
@@ -23,23 +23,23 @@ export const domains = [
     "Tingkat Kematangan Pembangunan Statistik",
     "Tingkat Kematangan Pelindungan Data Pribadi",
   ]],
-  ["Keamanan Pemdi", ShieldCheck, [
-    "Tingkat Kematangan Pelaksanaan Audit Keamanan Pemdi dan Teknologi Pemdi",
-    "Tingkat Kematangan Keamanan Pemdi",
+  ["Keamanan PEMDI", ShieldCheck, [
+    "Tingkat Kematangan Pelaksanaan Audit Keamanan PEMDI dan Teknologi PEMDI",
+    "Tingkat Kematangan Keamanan PEMDI",
     "Tingkat Kematangan Penerapan Kriptografi untuk Keamanan Data",
     "Tingkat Kematangan Kapabilitas Penanganan Insiden Siber",
   ]],
-  ["Teknologi Pemdi", Cpu, [
-    "Tingkat Kematangan Aplikasi Pemdi",
-    "Tingkat Kematangan Infrastruktur Pemdi",
+  ["Teknologi PEMDI", Cpu, [
+    "Tingkat Kematangan Aplikasi PEMDI",
+    "Tingkat Kematangan Infrastruktur PEMDI",
   ]],
-  ["Keterpaduan Layanan Digital Pemerintah", Workflow, [
-    "Keterpaduan Proses Bisnis Pemdi Lintas Unit dan Instansi",
+  ["Keterpaduan Layanan Digital Pemerintah", Network, [
+    "Keterpaduan Proses Bisnis PEMDI Lintas Unit dan Instansi",
     "Integrasi Aplikasi",
     "Portal Layanan Digital Pemerintah",
     "Interoperabilitas Data",
   ]],
-  ["Kepuasan Pengguna Layanan Digital Pemerintah", Smile, [
+  ["Kepuasan Pengguna Layanan Digital Pemerintah", MessageSquareHeart, [
     "Fasilitas Dukungan Pengguna Layanan Digital Pemerintah",
     "Tingkat Pengelolaan Kepuasan Pengguna Layanan Digital Pemerintah",
   ]],
@@ -49,13 +49,13 @@ export const domains = [
 const agentNames = [
   "Tata Kelola Pemerintah Digital",
   "Manajemen Layanan Digital Pemerintah",
-  "Sumber Daya Manusia Pemdi",
+  "Sumber Daya Manusia PEMDI",
   "Kolaborasi Pemerintah Digital",
   "Tata Kelola Data (Indeks SDI)",
   "Penyelenggaraan Informasi Geospasial (JIG)",
   "Pembangunan Statistik (IPS)",
   "Pelindungan Data Pribadi (PDP)",
-  "Audit Keamanan Pemdi & Teknologi Pemdi",
+  "Audit Keamanan PEMDI & Teknologi PEMDI",
   "Keamanan Pemerintah Digital",
   "Penerapan Kriptografi",
   "Kapabilitas Penanganan Insiden Siber",

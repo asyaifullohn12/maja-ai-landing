@@ -6,7 +6,7 @@ export const aspects = Object.fromEntries(
     [key, domains[i].name.replace(" Digital Pemerintah", "")])
 );
 export const assessment = [
-  ["TKM-01", "Arsitektur Pemdi Pemerintah Daerah"],
+  ["TKM-01", "Arsitektur PEMDI Pemerintah Daerah"],
   ["DAT-01", "Penerapan Satu Data Indonesia"],
   ["KAM-01", "Tata Kelola Keamanan Informasi"],
   ["TEK-01", "Pusat Data dan Komputasi Awan"],
@@ -32,12 +32,12 @@ export const assessment = [
 }));
 
 const suggestions = {
-  1: ["Dokumen apa saja yang dibutuhkan untuk Level 1?"],
+  1: ["Dokumen apa saja yang dibutuhkan untuk level 1?"],
   8: ["Yang dimaksud data pribadi?"],
 };
 export const agents = [
-  { name: "Super Agent AI (Pelaksana layanan, Pimpinan)", prompts: ["Layanan paling bagus saya apa ya?"] },
-  { name: "Super Agent OPD (Perangkat daerah)", prompts: ["Berapa Level Kematangan Saya?"] },
-  { name: "Super Agent Lead Sector (Admin)", prompts: ["Apa itu Pemdi?", "Berapa Level Kematangan Saya"] },
+  { name: "Super Agent AI (Pelaksana Layanan, Pimpinan)", prompts: ["Layanan paling bagus saya apa, ya?"] },
+  { name: "Super Agent OPD (Perangkat Daerah)", prompts: ["Berapa level kematangan saya?"] },
+  { name: "Super Agent Lead Sector (Admin)", prompts: ["Apa itu PEMDI?", "Berapa level kematangan saya?"] },
   ...indicators.map(item => ({ name: item.agent, prompts: suggestions[item.id] ?? [] })),
 ];

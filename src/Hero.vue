@@ -35,7 +35,7 @@ const indicators = [
       >
       <h1 id="hero-title">Pantau Kematangan<br />Digital Daerah Anda</h1>
       <p>
-        Satukan dokumen, ukur capaian Pemdi, dan temukan prioritas perbaikan
+        Satukan dokumen, ukur capaian PEMDI, dan temukan prioritas perbaikan
         bersama AI MAJA.
       </p>
       <div class="actions">
@@ -84,7 +84,7 @@ const indicators = [
           <h3>Sintesis Perencanaan</h3>
           <div class="ai-note">
             <Sparkles />
-            <p>Menyelaraskan rencana daerah dengan tujuan Pemdi.</p>
+            <p>Menyelaraskan rencana daerah dengan tujuan PEMDI.</p>
           </div>
           <div class="doc"><FileText /> Rujukan Dokumen</div>
         </div>

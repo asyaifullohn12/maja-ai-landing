@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { Radar, ChartBar } from "lucide-vue-next";
+import { ChartBar } from "lucide-vue-next";
 import { domains, indicators, summary } from "./data";
 
 const mode = defineModel({type:String});
@@ -24,15 +24,18 @@ const boundary = r => axes.map(a => a.point(r).join(",")).join(" ");
     <div class="ld-panelhead">
       <h2>{{mode==='Radar'?'Indeks PEMDI':'Indikator per Domain'}}</h2>
       <div class="ld-switch" role="group" aria-label="Jenis grafik">
-        <button v-for="([name,icon]) in [['Radar',Radar],['Batang',ChartBar]]" :key="name"
+        <button v-for="name in ['Radar','Batang']" :key="name"
           :aria-label="'Grafik '+name" :title="name" :aria-pressed="mode===name" @click="mode=name;hover=null">
-          <component :is="icon" :size="17"/>
+          <svg v-if="name==='Radar'" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round">
+            <path d="M12 2 22 9 18 21H6L2 9Z M12 7 17 10.5 15 16H9L7 10.5Z"/>
+          </svg>
+          <ChartBar v-else :size="18"/><span>{{name}}</span>
         </button>
       </div>
     </div>
     <div class="radar" v-if="mode==='Radar'" @mouseleave="hover=null">
       <svg viewBox="-104 -104 208 208" aria-hidden="true">
-        <polygon v-for="n in 5" :key="n" :points="boundary(20*n)" fill="none" stroke="#d4e0ef"/>
+        <polygon v-for="n in 5" :key="n" :points="boundary(20*n)" fill="none" stroke="#c4d7ee"/>
         <g v-for="a in axes" :key="a.name" :class="{lit:hover===a.name}"
           @mouseenter="hover=a.name" @mouseleave="hover=null" @click="$emit('open',a.name)">
           <polygon :points="a.sector" class="sector"/>
@@ -47,7 +50,7 @@ const boundary = r => axes.map(a => a.point(r).join(",")).join(" ");
         @click="$emit('open',a.name)">{{a.name}}</button>
     </div>
     <template v-else>
-      <p>{{indicators.length}} indikator di {{domains.length}} domain</p>
+      <p class="bar-caption">{{indicators.length}} indikator di {{domains.length}} domain</p>
       <div class="ld-plot bars">
         <button v-for="a in axes" :key="a.name" @click="$emit('open',a.name)">
           <span>{{a.name}}</span><i><i :style="{width:(100*a.labels.length/max)+'%'}"></i></i>
@@ -99,6 +102,14 @@ const boundary = r => axes.map(a => a.point(r).join(",")).join(" ");
 .radar :is(.axis-3,.axis-4) { top:calc(50% + var(--r)*.92 + 4px); max-width:48%; }
 .leader .axis-3 { left:calc(50% + 7px); translate:0 0; }
 .leader .axis-4 { left:calc(50% - 7px); translate:-100% 0; }
+.ld-panelhead { flex-wrap:wrap; }
+.bar-caption { padding-top:10px; }
+.index { box-shadow:0 0 0 1px #e0ebfa,0 3px 14px #1948840e; }
+.radar circle { fill:#5685c3; }
+@container (max-width:365px) {
+  .ld-panelhead { gap:5px; }
+  .ld-switch button span { display:none; }
+}
 @container (max-width:425px) {
   .radar { --r:min(74px,21cqi); height:310px; }
   .leader .axis { font-size:.75rem; padding:4px 2px; }
