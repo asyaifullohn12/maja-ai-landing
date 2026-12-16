@@ -40,9 +40,9 @@ import Hero from "./Hero.vue";
 import Dashboard from "./Dashboard.vue";
 import SectionTitle from "./SectionTitle.vue";
 import { useSignedIn } from "./session";
-const signedIn = useSignedIn();
 const path = window.location.pathname.replace(/\/$/, "");
 const isLogin = path === login;
+const signedIn = useSignedIn({ useHint: !isLogin });
 if (isLogin) watch(signedIn, active => {
   if (active) location.replace("/dashboard");
 });

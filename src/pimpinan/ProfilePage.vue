@@ -1,4 +1,5 @@
 <script setup>
+import { clearSessionHint } from "../session";
 import { computed, ref } from "vue";
 import { UserRound, KeyRound, LockKeyhole, Save, Eye, EyeOff, MapPin, Info } from "lucide-vue-next";
 import AccountToast from "../AccountToast.vue";
@@ -50,6 +51,7 @@ async function update(payload) {
       notify("Perubahan profil tersimpan.");
     } else {
       passwords.value = ["", "", ""];
+      clearSessionHint();
       location.replace("/login?changed=1");
     }
   } catch {
