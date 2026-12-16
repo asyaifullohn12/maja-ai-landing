@@ -431,35 +431,27 @@ onBeforeUnmount(() => {
     </ScrollLayer>
     <ScrollLayer>
       <section class="wrap closing" id="start">
-        <div v-if="signedIn" class="return-dashboard">
-          <div>
-            <h2>Kembali ke Dashboard</h2>
-            <p>Lanjutkan pemantauan capaian indikator layanan digital.</p>
-          </div>
-          <DashboardLink class="btn white" />
+        <h2>{{ signedIn ? "Buka Dashboard atau Ajukan Akses untuk OPD" : "Masuk dengan Akun Anda atau Ajukan Akses untuk OPD" }}</h2>
+        <p>
+          Akun OPD dan pelaksana layanan dibuat dan diaktifkan oleh Dinas
+          Kominfo daerah.
+        </p>
+        <div class="access-grid">
+          <article class="lift-card access-login">
+            <h3>{{ signedIn ? "Kembali ke Dashboard" : "Sudah Punya Akun?" }}</h3>
+            <p>{{ signedIn ? "Lanjutkan pemantauan capaian indikator layanan digital." : "Masuk untuk membuka dashboard sesuai peran Anda." }}</p>
+            <DashboardLink v-if="signedIn" class="btn dark" />
+            <a v-else class="btn dark" :href="login">Masuk</a>
+          </article>
+          <article class="lift-card">
+            <h3>OPD atau Layanan Baru</h3>
+            <p>
+              Ajukan akses agar OPD atau layanan digital Anda terdaftar di
+              platform.
+            </p>
+            <a class="btn white" :href="access">Ajukan Akses</a>
+          </article>
         </div>
-        <template v-else>
-          <h2>Masuk dengan Akun Anda atau Ajukan Akses untuk OPD</h2>
-          <p>
-            Akun OPD dan pelaksana layanan dibuat dan diaktifkan oleh Dinas
-            Kominfo daerah.
-          </p>
-          <div class="access-grid">
-            <article class="lift-card access-login">
-              <h3>Sudah Punya Akun?</h3>
-              <p>Masuk untuk membuka dashboard sesuai peran Anda.</p>
-              <a class="btn dark" :href="login">Masuk</a>
-            </article>
-            <article class="lift-card">
-              <h3>OPD atau Layanan Baru</h3>
-              <p>
-                Ajukan akses agar OPD atau layanan digital Anda terdaftar di
-                platform.
-              </p>
-              <a class="btn white" :href="access">Ajukan Akses</a>
-            </article>
-          </div>
-        </template>
       </section>
     </ScrollLayer>
   </main>
