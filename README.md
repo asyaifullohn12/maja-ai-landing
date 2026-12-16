@@ -24,7 +24,7 @@ Unggah **isi dist/** ke direktori publik hosting statis. Untuk hosting yang memb
 
 ## Halaman akun
 
-- `/login` menampilkan rancangan antarmuka statis. Kolom dan tombol belum aktif. Halaman ini tidak menerima, menyimpan, atau mengirim kredensial.
+- `/login` hanya menerima akun contoh yang tercantum. Klik akun contoh untuk mengisi kedua kolom atau ketik nilainya. Login menampilkan pemberitahuan perbaikan tanpa autentikasi, pengiriman, atau penyimpanan kredensial.
 - `/ajukan-akses` menjelaskan bahwa pendaftaran mandiri masih dalam pengembangan dan mengarahkan pengunjung untuk menghubungi Dinas Kominfo daerah.
 
 ## Mengubah konten
