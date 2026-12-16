@@ -20,17 +20,17 @@ npm run preview
 
 ## Dashboard Pimpinan
 
-Buka `/login` dengan akun demo Pimpinan. API memeriksa sesi sebelum aplikasi memuat dashboard. Data contoh dan kode tampilan tersedia di repositori publik. Jangan gunakan data internal. Interaksi dashboard berlangsung di browser. Muat ulang untuk kembali ke pengaturan awal.
+Buka `/login` dengan akun demo Pimpinan. API memeriksa sesi sebelum aplikasi memuat dashboard. Data contoh dan kode tampilan tersedia di repositori publik. Jangan gunakan data internal. Profil dan kata sandi tersimpan di server. Interaksi lain pada dashboard tetap berupa simulasi.
 
 - `src/pimpinan/data.js` memuat data contoh dari Beranda Pimpinan, termasuk empat layanan dan 20 indikator. Skor kosong ditampilkan sebagai tanda pisah. Skor total mengikuti tabel sumber.
 - Radar menampilkan indeks PEMDI dan tujuh domain. Pilih nama domain untuk melihat indikatornya. Grafik batang merangkum jumlah indikator per domain. Rincian skor per domain tidak tersedia pada tampilan sumber.
-- Super Agent AI dan submenu indikator membuka ruang percakapan lokal. Pesan tidak dikirim atau disimpan. Menu profil tidak mengubah data akun. Log Out menghapus cookie sesi di browser ini.
+- Super Agent AI dan submenu indikator membuka ruang percakapan lokal. Pesan tidak dikirim atau disimpan. Log Out menghapus cookie sesi di browser ini.
 
 ## Halaman Pimpinan
 
 Navigasi juga tersedia melalui URL langsung berikut. Gunakan konfigurasi fallback SPA ke `/index.html` saat menjalankan build di server statis.
 
-- `/profil` dibuka lewat menu Pimpinan. Nama lengkap, jabatan, dan unit kerja dapat diubah sementara di tab browser ini. Muat ulang untuk mengembalikan data awal. Ketiga kolom kata sandi dapat dicoba dengan data fiktif. Aplikasi tidak menyimpan atau mengirim isian. Isian dikosongkan saat meninggalkan tab Ubah Kata Sandi atau menekan tombolnya. Tombol menampilkan pemberitahuan pengembangan tanpa mengubah akun.
+- `/profil` menyimpan nama, jabatan, dan unit kerja melalui `PATCH /api/session`. Email, peran, dan wilayah tetap. Perubahan kata sandi memerlukan kata sandi lama dan minimal delapan karakter untuk kata sandi baru. Setelah berhasil, semua sesi lama ditolak pada pemeriksaan berikutnya. Masuk kembali di setiap perangkat.
 - `/pengaturan` memuat lima bagian hanya-baca. Daftar indikator penilaian berbeda dengan daftar indikator monitoring. Datanya berada di `src/pimpinan/settingsData.js`.
 - `/riwayat` memuat tampilan kosong untuk tujuh aspek, sesuai tampilan saat peninjauan. Tidak ada laporan yang diambil dari akun pengguna.
 - `/literasi` berisi materi di `src/pimpinan/literacy.js`. Pratinjau dan unduhan PDF mengarah ke situs MAJA AI ketika dipilih dan memerlukan internet.
@@ -39,8 +39,14 @@ Navigasi juga tersedia melalui URL langsung berikut. Gunakan konfigurasi fallbac
 
 Deploy proyek lengkap melalui integrasi GitHub Vercel pada cabang main. Jalankan `npm ci` lalu `npm run build`. Folder dist saja tidak menyertakan fungsi Node.js `/api/session`.
 
-Atur `MAJA_ACCOUNT` di .env.local dan sebagai variabel sensitif di Vercel Production. Formatnya `email:salt:hash:key`. Gunakan salt acak 16 byte dalam hex sebagai teks masukan scrypt Node (N=32768, r=8, p=1, maxmem=67108864), hasil 64 byte dalam hex dan kunci HMAC acak 32 byte dalam hex. Jika alamat akun berubah, perbarui juga sidik SHA-256 base64 alamat huruf kecil di src/AccountPage.vue. Gunakan HTTPS atau localhost. Ganti kunci saat mengganti password, lalu deploy ulang. Tanpa konfigurasi ini login dinonaktifkan. Jangan gunakan prefiks VITE_ untuk rahasia.
+Atur `MAJA_ACCOUNT` di .env.local dan sebagai variabel sensitif di Vercel Production. Formatnya `email:salt:hash:key`. Gunakan salt acak 16 byte dalam hex sebagai teks masukan scrypt Node (N=32768, r=8, p=1, maxmem=67108864), hasil 64 byte dalam hex dan kunci HMAC acak 32 byte dalam hex. Jika alamat akun berubah, perbarui juga sidik SHA-256 base64 alamat huruf kecil di src/AccountPage.vue. Gunakan HTTPS atau localhost. Rotasi kunci HMAC dan deploy ulang untuk mencabut seluruh sesi secara administratif. Tanpa konfigurasi ini login dinonaktifkan. Jangan gunakan prefiks VITE_ untuk rahasia.
 
+
+### Penyimpanan akun tunggal
+
+Hubungkan Vercel Blob privat hanya ke Production dengan `BLOB_READ_WRITE_TOKEN`. Server membaca `pimpinan/account.json` tanpa cache dan memeriksa ETag saat menulis. Lokal memakai `.env.maja-account.json` yang diabaikan Git. Jangan unggah file ini atau membagikan token. Kedua lingkungan terpisah.
+
+Nilai awal berasal dari `MAJA_ACCOUNT` sampai penyimpanan pertama. Setelah itu file akun menyimpan profil, salt dan hash scrypt terbaru. Jangan menghapus file atau mengganti store dengan store kosong karena tindakan ini mengaktifkan kembali konfigurasi awal. Perubahan rutin dilakukan lewat halaman profil tanpa deploy.
 
 ## Halaman akun
 
@@ -77,7 +83,7 @@ Setelah mengedit dan memeriksa hasil lokal, publikasikan pembaruan dengan perint
 
 ```sh
 npm run build
-git add api src public index.html package.json package-lock.json vite.config.js vercel.json
+git add api server src public index.html package.json package-lock.json vite.config.js vercel.json
 git commit -m "Update landing page"
 git push origin main
 ```

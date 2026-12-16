@@ -21,7 +21,7 @@ async function mountDashboard() {
   const [{ default: Overview }, { profile }] = await Promise.all([
     import("./pimpinan/Overview.vue"), import("./pimpinan/profile.js")
   ]);
-  profile.email = session.email;
+  Object.assign(profile, session.profile, { email: session.email });
   createApp(Overview).mount("#app");
   setTimeout(login, session.expires - Date.now());
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });

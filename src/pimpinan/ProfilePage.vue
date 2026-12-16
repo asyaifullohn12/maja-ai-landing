@@ -14,31 +14,70 @@ const dirty = computed(() => editable.some(([key]) => draft.value[key].trim() !=
 const initials = computed(() => profile.name.split(/\s+/).slice(0,2).map(s => Array.from(s)[0]).join("").toUpperCase());
 const feedback = ref("");
 
-function save() {
-  if (!dirty.value || !draft.value.name.trim()) return;
-  for (const [key] of editable) profile[key] = draft.value[key].trim();
-  draft.value = {...profile};
-  feedback.value = "Perubahan profil berlaku hingga halaman dimuat ulang.";
-}
-
-const passwordFields = [
-  "Kata sandi lama",
-  "Kata sandi baru (minimal 8 karakter)",
-  "Konfirmasi kata sandi baru",
-];
+const pending = ref(false);
+const passwords = ref(["", "", ""]);
 const visible = ref([]);
 const toast = ref(null);
-const inputKey = ref(0);
+const passwordFields = ["Kata sandi lama", "Kata sandi baru (minimal 8 karakter)", "Konfirmasi kata sandi baru"];
 
-// Remount the local preview fields without reading or binding their contents.
-function previewChange() {
-  visible.value = [];
-  inputKey.value++;
+function notify(message) {
+  feedback.value = message;
   toast.value.show();
 }
 
+async function update(payload) {
+  pending.value = true;
+  try {
+    const response = await fetch("/api/session", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "X-Maja": "demo" },
+      body: JSON.stringify(payload),
+    });
+    if (response.status === 401) return location.replace("/login");
+    if (!response.ok) {
+      notify({
+        400: "Periksa kembali isian Anda.",
+        403: "Kata sandi lama tidak sesuai.",
+        409: "Data telah berubah. Muat ulang halaman lalu coba lagi.",
+        429: "Terlalu banyak percobaan. Coba lagi dalam satu menit.",
+      }[response.status] || "Perubahan belum tersimpan. Coba lagi nanti.");
+      return;
+    }
+    const result = await response.json();
+    if (payload.action === "profile") {
+      Object.assign(profile, result.profile);
+      draft.value = { ...profile };
+      notify("Perubahan profil tersimpan.");
+    } else {
+      passwords.value = ["", "", ""];
+      location.replace("/login?changed=1");
+    }
+  } catch {
+    notify("Periksa koneksi dan muat ulang untuk memastikan perubahan tersimpan.");
+  } finally {
+    pending.value = false;
+  }
+}
+
+function save() {
+  if (pending.value || !dirty.value || !draft.value.name.trim()) return;
+  const { name, position, unit } = draft.value;
+  update({ action: "profile", name, position, unit });
+}
+
+function changePassword() {
+  if (pending.value) return;
+  visible.value = [];
+  const [password, newPassword, confirm] = passwords.value;
+  if (newPassword.trim().length < 8) return notify("Gunakan minimal 8 karakter.");
+  if (newPassword !== confirm) return notify("Konfirmasi kata sandi tidak cocok.");
+  if (password === newPassword) return notify("Pilih kata sandi yang berbeda dari sebelumnya.");
+  update({ action: "password", password, newPassword });
+}
+
 function selectTab(index) {
-  if (index === active.value) return;
+  if (pending.value || index === active.value) return;
+  passwords.value = ["", "", ""];
   active.value = index;
   visible.value = [];
   feedback.value = "";
@@ -76,8 +115,8 @@ function selectTab(index) {
             <div>
               <label v-for="[key,label] in editable" :key="key">
                 {{label}}
-                <input type="text" v-model="draft[key]" :required="key==='name'" maxlength="120"
-                  @input="feedback=''" :aria-invalid="key==='name'&&!draft.name.trim()">
+                <input type="text" v-model="draft[key]" :disabled="pending" :required="key==='name'" maxlength="120"
+                  @input="toast.close()" :aria-invalid="key==='name'&&!draft.name.trim()">
                 <small v-if="key==='name'&&!draft.name.trim()">Nama lengkap perlu diisi.</small>
               </label>
             </div>
@@ -93,28 +132,29 @@ function selectTab(index) {
           </div>
           <p id="email-note"><Info :size="15"/>Email tidak dapat diubah dari halaman ini.</p>
           <div class="profile-buttons">
-            <button class="primary" type="submit" :disabled="!dirty || !draft.name.trim()"><Save :size="17"/>Simpan perubahan</button>
+            <button class="primary" type="submit" :disabled="pending || !dirty || !draft.name.trim()"><Save :size="17"/>{{ pending ? "Menyimpan…" : "Simpan perubahan" }}</button>
           </div>
         </form>
       </div>
       <div id="profile-panel-1" role="tabpanel" aria-labelledby="profile-tab-1" v-show="active===1">
-        <div v-if="active===1" :key="inputKey" class="password-fields">
-          <p style="grid-column:1/-1">Fitur ini masih dalam pengembangan. Gunakan data fiktif saja.</p>
+        <form v-if="active===1" @submit.prevent="changePassword">
+        <div class="password-fields">
+          <p style="grid-column:1/-1">Gunakan kata sandi khusus akun demo ini. Setelah disimpan, Anda perlu masuk kembali di semua perangkat.</p>
           <div v-for="(label,i) in passwordFields" :key="label">
             <label :for="'password-'+i">{{label}}</label>
             <div class="control">
-              <input :id="'password-'+i" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :type="visible[i]?'text':'password'">
+              <input :id="'password-'+i" v-model="passwords[i]" :disabled="pending" required maxlength="128" :autocomplete="i ? 'new-password' : 'current-password'" autocapitalize="none" autocorrect="off" spellcheck="false" :type="visible[i]?'text':'password'">
               <button type="button" class="ld-icon" @mousedown.prevent :aria-controls="'password-'+i" :aria-label="(visible[i]?'Sembunyikan ':'Tampilkan ')+label.toLowerCase()"
                 @click="visible[i]=!visible[i]"><component :is="visible[i]?Eye:EyeOff" :size="18"/></button>
             </div>
           </div>
         </div>
         <div class="profile-buttons">
-          <button class="primary" type="button" @click="previewChange"><KeyRound :size="17"/>Ubah kata sandi</button>
+          <button class="primary" type="submit" :disabled="pending"><KeyRound :size="17"/>{{ pending ? "Menyimpan…" : "Ubah kata sandi" }}</button>
         </div>
+        </form>
       </div>
-      <AccountToast ref="toast">Fitur ubah kata sandi masih dalam pengembangan.</AccountToast>
-      <p role="status" class="profile-feedback">{{feedback}}</p>
+      <AccountToast ref="toast">{{feedback}}</AccountToast>
     </div>
   </section>
 </template>
@@ -142,7 +182,7 @@ function selectTab(index) {
 .profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px; }
 .profile-fields>div,.password-fields { display:grid; gap:18px; align-content:start; }
 .password-fields { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:30px; }
-.password-fields>div:first-child { grid-column:1/-1; }
+.password-fields>div:first-of-type { grid-column:1/-1; }
 .profile-body label { display:block; font-size:.85rem; font-weight:570; }
 .control { display:block; position:relative; }
 .profile-body input {
@@ -172,7 +212,7 @@ function selectTab(index) {
 }
 .primary:hover:enabled { background:var(--deep); }
 .profile-buttons .primary:disabled { cursor:default; color:#536782; background:#e5edf7; }
-.profile-feedback:not(:empty) { color:var(--deep); justify-content:flex-end; margin-top:13px; }
+.cover h2 { overflow-wrap:anywhere; }
 @media(max-width:740px) {
   .profile-fields,.password-fields { grid-template-columns:1fr; gap:16px; }
   .profile-fields>div,.password-fields { gap:16px; }

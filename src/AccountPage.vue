@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { ArrowLeft, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-vue-next";
 import AccountToast from "./AccountToast.vue";
 import { login } from "./content";
@@ -14,6 +14,14 @@ const toast = ref(null);
 const helpOpen = ref(false);
 const pending = ref(false);
 const error = ref("");
+
+onMounted(() => {
+  if (props.isLogin && new URLSearchParams(location.search).get("changed") === "1") {
+    history.replaceState(null, "", "/login");
+    error.value = "Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.";
+    toast.value.show();
+  }
+});
 
 async function signIn() {
   if (pending.value) return;

@@ -1,6 +1,6 @@
 import { reactive } from "vue";
 
-// Shared only for the lifetime of the local dashboard. No storage or API.
+// Hydrated from the authenticated session before the dashboard mounts.
 export const profile = reactive({
   name: "Pimpinan Demo",
   position: "Sekretaris Daerah",
