@@ -1,11 +1,9 @@
 <script setup>
 import { ref, computed, nextTick } from "vue";
-import { domains } from "./data";
 import { profile } from "./profile";
 import { Sparkles, Send, ArrowUpRight } from "lucide-vue-next";
 
 const props = defineProps({ indicator: Object });
-const domain = computed(() => domains.find(d => d.name === props.indicator?.domain));
 const text = ref("");
 const input = ref(null);
 const notice = ref(false);
@@ -28,9 +26,14 @@ function submit() {
 <template>
   <section class="chat" aria-label="Percakapan AI">
     <div class="context">
-      <component :is="domain?.icon || Sparkles" :size="20"/>
-      <div><small v-if="indicator">Agent Indikator {{indicator.id}} · {{indicator.domain}}</small>
-        {{indicator?.agent || 'Super Agent AI'}}</div>
+      <template v-if="indicator">
+        <span class="ld-agent-number">{{indicator.id}}</span>
+        <div>
+          <small>Agent Indikator · {{indicator.domain}}</small>
+          <h2>{{indicator.agent}}</h2>
+        </div>
+      </template>
+      <template v-else><Sparkles :size="20"/>Super Agent AI</template>
     </div>
     <div class="welcome">
       <img src="/maja.png" alt="AI MAJA" width="58" height="58">
@@ -67,7 +70,16 @@ function submit() {
 .context,.toolbar,.composer button { display:flex; gap:8px; align-items:center; }
 .context { font-weight:550; border-bottom:1px solid var(--line); padding:5px 2px 16px; }
 .context svg,.suggestion svg { color:var(--blue); }
-.context small { display:block; font-size:.77rem; margin-bottom:2px; }
+.context small { display:block; font-size:.78rem; margin-bottom:4px; font-weight:500; }
+.context .ld-agent-number {
+  width:42px; height:42px; font-size:1rem; background:var(--blue); color:white;
+  border:none; flex:none;
+}
+.context h2 { font-size:clamp(1.05rem,1.45vw,1.3rem); line-height:1.3; text-wrap:balance; }
+@media(max-width:600px) {
+  .context .ld-agent-number { width:36px; height:36px; font-size:.9rem; }
+  .context { align-items:flex-start; }
+}
 .context { margin-inline:auto; width:min(100%,880px); gap:12px; }
 .welcome { overflow-wrap:anywhere; max-width:720px; margin:auto; }
 .welcome { text-align:center; padding:40px 0; }

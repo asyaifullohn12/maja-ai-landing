@@ -52,8 +52,9 @@ function syncPage() {
   const hash = window.location.hash;
   agent.value = hash === "#super-agent" ? "super"
     : indicators.find(i => hash === "#agent-" + i.id) ?? null;
+  if (agent.value?.domain) expanded.value.add(agent.value.domain);
   const label = currentPath.value === "/profil" ? "Profil & Kata Sandi" : navigation.find(item => item[2] === currentPath.value)?.[0];
-  document.title = (agent.value ? "Chat" : label === "Beranda" ? "Dashboard Pimpinan" : label) + " · AI MAJA";
+  document.title = (agent.value ? agent.value.agent || "Super Agent AI" : label === "Beranda" ? "Dashboard Pimpinan" : label) + " · AI MAJA";
   dialog.value?.close();
   if (page.value) {
     page.value.focus({preventScroll:true});
@@ -72,7 +73,6 @@ function go(event, path) {
 }
 
 function openChat(item = null) {
-  if (item) expanded.value.add(item.domain);
   const hash = item ? "#agent-" + item.id : "#super-agent";
   if (location.hash === hash) chatKey.value++;
   else history.pushState(null, "", hash);
@@ -164,17 +164,18 @@ async function show(name, back = false) {
         <button class="ld-super" :aria-current="agent==='super'?'page':null" @click="openChat()">
           <Sparkles :size="20"/><span>Super Agent AI<small>Pusat layanan AI lintas sektor</small></span>
         </button>
-        <h2>Sub Agent Skill</h2>
+        <h2 class="ld-agents-title">Sub Agent Skill</h2>
         <div v-for="d in domains" :key="d.name" class="ld-group">
           <button :aria-expanded="expanded.has(d.name)" :class="{chosen:agent?.domain===d.name}" @click="toggleDomain(d.name)">
             <component :is="d.icon" :size="18"/>
             <span>{{d.name}}<small v-if="agent?.domain===d.name && !expanded.has(d.name)">{{agent.agent}}</small></span>
             <ChevronRight :size="16"/>
           </button>
-          <div v-if="expanded.has(d.name)" class="ld-nested">
+          <div v-if="expanded.has(d.name)" class="ld-nested" role="group" :aria-label="d.name">
             <button v-for="item in indicators.filter(i=>i.domain===d.name)" :key="item.id"
               :aria-current="agent?.id===item.id?'page':null" @click="openChat(item)">
-              <span>{{item.id}}</span> {{item.agent}}
+              <span class="ld-agent-number">{{item.id}}</span>
+              <span class="ld-agent-title">{{item.agent}}</span>
             </button>
           </div>
         </div>
