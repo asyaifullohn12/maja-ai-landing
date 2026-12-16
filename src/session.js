@@ -18,8 +18,10 @@ function rememberExpiry(expires) {
 }
 
 export async function readSession() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
   try {
-    const response = await fetch("/api/session", { cache: "no-store" });
+    const response = await fetch("/api/session", { cache: "no-store", signal: controller.signal });
     if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
       const session = await response.json();
       if (session.email && session.expires > Date.now()) {
@@ -27,9 +29,14 @@ export async function readSession() {
         return session;
       }
     }
-    if (response.status === 401) clearSessionHint();
-  } catch { /* A network failure cannot confirm a session. */ }
-  return null;
+    if (response.status === 401) {
+      clearSessionHint();
+      return null;
+    }
+    throw new Error("Session service unavailable");
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export function useSignedIn({ useHint = true } = {}) {
@@ -47,8 +54,12 @@ export function useSignedIn({ useHint = true } = {}) {
   async function refresh() {
     if (document.hidden) return;
     const request = ++revision;
-    const session = await readSession();
-    if (request === revision) displayUntil(session?.expires ?? 0);
+    try {
+      const session = await readSession();
+      if (request === revision) displayUntil(session?.expires ?? 0);
+    } catch {
+      // Keep public pages usable during a temporary authentication outage.
+    }
   }
   function restored(event) {
     if (!event.persisted) return;

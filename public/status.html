@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id" data-state="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Status layanan · AI MAJA</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f8fd;color:#0a1f3d;font:16px/1.6 "Inter",Arial,sans-serif}
+    main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:36px 22px;text-align:center;background:radial-gradient(ellipse at 50% 28%,#dfecff,transparent 58%)}
+    main:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#1457b510 1px,transparent 1px),linear-gradient(90deg,#1457b510 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(black,transparent 78%)}
+    .brand{display:flex;gap:9px;align-items:center;font-size:21px;letter-spacing:-.04em}
+    .brand img{border-radius:9px}
+    .scene{width:min(300px,70vw,38vh);height:auto;margin:clamp(16px,4vh,42px) 0 16px}
+    h1{margin:0;font-size:clamp(32px,4vw,54px);line-height:1.1;letter-spacing:-.055em;text-wrap:balance}
+    p{max-width:49ch;color:#4a5f7a;margin:16px auto 28px;text-wrap:balance}
+    nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+    a{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 22px;min-height:48px;border-radius:32px;text-decoration:none;color:#0a3f94;background:white;border:1px solid #cfdef2;font-size:15px;font-weight:600}
+    a:hover{background:#e8f2ff}a:first-of-type{color:white;background:#0a3f94;border-color:transparent}a:first-of-type:hover{background:#0a1f3d}
+    a:focus-visible{outline:3px solid #0f55b5;outline-offset:4px}
+    [hidden]{display:none}
+    @media(max-width:440px){nav{width:min(100%,280px)}a{width:100%}}
+    @media(prefers-reduced-motion:no-preference){
+      .signal{animation:bob 3s ease-in-out infinite}
+      @keyframes bob{50%{transform:translateY(-5px)}}
+      a{transition:background .2s,transform .2s}a:hover{transform:translateY(-2px)}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <strong class="brand"><img src="/maja.png" width="36" height="36" alt="" onerror="this.hidden=true">AI MAJA</strong>
+  <svg class="scene" viewBox="0 0 300 192" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="side"><stop stop-color="#0c51b7"/><stop offset=".5" stop-color="#0a3f94"/><stop offset=".5" stop-color="#1765cb"/><stop offset="1" stop-color="#5299ea"/></linearGradient>
+      <linearGradient id="face" x2=".8" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#bddaff"/></linearGradient>
+      <g id="layer">
+        <path fill="url(#side)" d="M66 44v17q0 5 8 9l65 29q11 5 22 0l65-29q8-4 8-9V44Z"/>
+        <path fill="url(#face)" stroke="white" stroke-width="2" d="M74 37l65-29q11-5 22 0l65 29q16 7 0 14l-65 29q-11 5-22 0L74 51q-16-7 0-14Z"/>
+        <path stroke="#bdeaff" stroke-width="4" stroke-linecap="round" d="M85 65l16 7m10 4 .5.2"/>
+      </g>
+    </defs>
+    <ellipse cx="150" cy="137" rx="139" ry="48" stroke="#96bce8" stroke-dasharray="4 6"/>
+    <ellipse cx="150" cy="144" rx="92" ry="32" fill="#174787" opacity=".09"/>
+    <use href="#layer" y="65"/><use href="#layer" y="29"/>
+    <g class="signal">
+      <circle cx="195" cy="48" r="41" fill="white" stroke="#daebff" stroke-width="4"/>
+      <g transform="translate(174 27) scale(1.75)" stroke="#0f55b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path id="symbol" d="M12 7v6m0 4h.01M12 2a10 10 0 1 0 .01 0Z"/>
+      </g>
+    </g>
+  </svg>
+  <h1>Layanan sedang terganggu</h1>
+  <p>AI MAJA belum dapat dimuat. Silakan coba lagi dalam beberapa saat.</p>
+  <nav aria-label="Pilihan tindakan">
+    <a id="retry" href=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>Coba lagi</a>
+    <a id="home" href="/">Kembali ke Beranda</a>
+  </nav>
+</main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const state = document.documentElement.dataset.state || params.get("state");
+  const states = {
+    maintenance: ["AI MAJA sedang dalam pemeliharaan", "Kami sedang memperbarui layanan. Silakan kembali beberapa saat lagi.",
+      "M14 6l4 4 4-4a6 6 0 0 1-8 8l-7 7a2.83 2.83 0 0 1-4-4l7-7a6 6 0 0 1 8-8Z"],
+    offline: ["Koneksi terputus", "Periksa koneksi internet Anda, lalu coba muat kembali halaman ini.",
+      "M2 2l20 20M2 8a16 16 0 0 1 3-2m4-1a16 16 0 0 1 13 3M5 12a11 11 0 0 1 4-2m5 0a11 11 0 0 1 5 2M8 16a6 6 0 0 1 7-1M12 20h.01"],
+    "404": ["Halaman tidak ditemukan", "Alamat halaman mungkin salah atau sudah berubah. Kembali ke beranda untuk melanjutkan.",
+      "M10 3a7 7 0 1 0 .01 0M15 15l6 6M8 8l4 4m0-4-4 4"]
+  };
+  if (Object.hasOwn(states,state)) {
+    const [title, message, icon] = states[state];
+    document.querySelector("h1").textContent = title;
+    document.querySelector("p").textContent = message;
+    document.getElementById("symbol").setAttribute("d",icon);
+  }
+  document.title = document.querySelector("h1").textContent + " · AI MAJA";
+  const retry = document.getElementById("retry");
+  if (state === "404") retry.remove();
+  else {
+    const from = params.get("from");
+    const target = location.pathname === "/status.html"
+      ? (/^\/(dashboard|pengaturan|riwayat|literasi|profil|login|ajukan-akses)\/?$/.test(from) ? from : "/")
+      : location.pathname + location.search + location.hash;
+    if (new URL(target, location.href).origin === location.origin) retry.setAttribute("href",target);
+    if (target === "/" || state === "maintenance") document.getElementById("home").hidden = true;
+  }
+</script>
+</body>
+</html>

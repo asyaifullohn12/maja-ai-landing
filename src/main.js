@@ -26,16 +26,20 @@ async function mountDashboard() {
   setTimeout(login, session.expires - Date.now());
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) check();
+    if (!document.hidden) check().catch(window.showServiceError);
+  });
+}
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/status-worker.js").catch(() => {
+    // Browsers with storage disabled can still use the online site.
   });
 }
 
 if (loader.classList.contains("active")) {
-  mountDashboard().catch(() => {
-    loader.querySelector(".track").hidden = true;
-    loader.querySelector("span").textContent = "Dashboard gagal dimuat.";
-    loader.querySelector("a").hidden = false;
-  });
+  mountDashboard().catch(window.showServiceError);
+} else if (!/^\/(login|ajukan-akses)?\/?$/.test(location.pathname)) {
+  location.replace("/status.html?state=404");
 } else {
   // Restore the landing page when the browser brings it back from its cache.
   window.addEventListener("pageshow", event => {

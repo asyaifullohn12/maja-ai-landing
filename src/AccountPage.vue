@@ -44,12 +44,13 @@ async function signIn() {
         location.replace("/dashboard");
         return;
       }
+      if (response.status >= 500) return window.showServiceError();
       error.value = response.status === 401 ? "Email atau kata sandi salah."
         : response.status === 429 ? "Terlalu banyak percobaan. Coba lagi dalam satu menit."
         : "Login belum tersedia. Silakan coba lagi nanti.";
     }
   } catch {
-    error.value = "Koneksi terputus. Silakan coba lagi.";
+    window.showServiceError();
   } finally {
     password.value = "";
     pending.value = false;

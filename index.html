@@ -10,6 +10,17 @@
     />
     <link rel="icon" href="/maja.png" />
     <title>AI MAJA · Governance Intelligence</title>
+    <script>
+      window.showServiceError = () => {
+        const state = navigator.onLine ? "error" : "offline";
+        location.replace("/status.html?state=" + state + "&from=" + encodeURIComponent(location.pathname));
+      };
+      window.addEventListener("error", event => {
+        if (event.target instanceof HTMLScriptElement && event.target.type === "module") {
+          window.showServiceError();
+        }
+      }, true);
+    </script>
     <style>
       #dashboard-loading {
         position: fixed; inset: 0; z-index: 10000; display: grid; place-content: center;
@@ -21,7 +32,7 @@
       #dashboard-loading strong { display: flex; align-items: center; gap: 10px; font: 700 23px Arial, sans-serif; }
       #dashboard-loading .track { width: min(208px, 70vw); height: 4px; border-radius: 4px; overflow: hidden; background: #d7e4f5; }
       #dashboard-loading .track::after { content: ""; display: block; width: 42%; height: 100%; background: #0f55b5; border-radius: inherit; }
-      #dashboard-loading a { color: #0a3f94; text-decoration: underline; }
+
       @media (prefers-reduced-motion: no-preference) {
         #dashboard-loading.active .track::after { animation: dashboard-progress 1.15s ease-in-out infinite alternate; }
         @keyframes dashboard-progress { to { transform: translateX(138%); } }
@@ -35,7 +46,7 @@
       <strong><img src="/maja.png" width="42" height="42" alt="">AI MAJA</strong>
       <div class="track" aria-hidden="true"></div>
       <span>Memuat dashboard…</span>
-      <a hidden href="">Coba lagi</a>
+
     </div>
     <script>
       // Paint before Vue, the session request and the dashboard bundle are ready.
