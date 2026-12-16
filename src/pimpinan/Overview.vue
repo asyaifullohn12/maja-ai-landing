@@ -209,7 +209,7 @@ async function show(name, back = false) {
           <button class="ld-ask" @click="openChat()"><MessageSquareText :size="18"/> Tanya MAJA AI <ArrowRight :size="17"/></button>
         </section>
       </div>
-      <Monitoring v-model="view" @open="show"/>
+      <Monitoring v-model="view"/>
       </template>
     </main>
   </div>

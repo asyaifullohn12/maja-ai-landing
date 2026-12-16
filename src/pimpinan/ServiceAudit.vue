@@ -9,7 +9,9 @@ const history = computed(() => service.value?.audit ?? []);
 const rows = computed(() => [...history.value].reverse());
 const x = i => history.value.length === 1 ? 50 : 15 + i * 70 / (history.value.length - 1);
 const value = item => Number(item.score.replace(",", "."));
-function open(item) {
+const indicator = ref(null);
+function open(item, selected = null) {
+  indicator.value = selected;
   service.value = item;
   modal.value.open();
 }
@@ -19,6 +21,13 @@ defineExpose({open});
 <template>
   <DetailDialog ref="modal" :title="'Detail ' + (service?.name ?? '')" :subtitle="service?.opd">
     <template v-if="service">
+      <div v-if="indicator" class="selected-score">
+        <div>
+          <p>Indikator {{indicator.id}} · {{indicator.domain}}</p>
+          <h3>{{indicator.name}}</h3>
+        </div>
+        <div class="score-value">Skor indikator<strong>{{service.scores[indicator.id]}}</strong></div>
+      </div>
       <h3>Perkembangan Skor Audit Layanan</h3>
       <dl class="numbers">
         <div><dt>Skor audit terkini</dt><dd>{{service.total ?? '—'}}<small>Skala 5,00</small></dd></div>
@@ -49,6 +58,14 @@ defineExpose({open});
 </template>
 
 <style scoped>
+.selected-score { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding-bottom:20px; margin-bottom:20px; border-bottom:1px solid var(--edge); }
+.selected-score > div:first-child { flex:1 1 200px; }
+.selected-score p { margin-bottom:5px; font-size:.82rem; color:var(--muted); }
+.score-value { color:var(--deep); background:var(--pale); padding:10px 16px; font-size:.8rem; font-weight:520; text-align:center; border-radius:12px; }
+.score-value strong { display:block; font-size:1.65rem; line-height:1.3; color:var(--blue); }
+@media(max-width:420px) {
+  .score-value { display:flex; align-items:center; justify-content:space-between; width:100%; }
+}
 .plot { position:relative; height:120px; margin:30px 8px 48px 30px; font-size:.76rem; color:var(--muted); }
 .scale { position:absolute; inset:-9px auto -9px -26px; display:flex; flex-direction:column; justify-content:space-between; }
 .plot svg { width:100%; height:100%; overflow:visible; }
