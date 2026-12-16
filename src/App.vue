@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { ref, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import {
   Menu,
   X,
@@ -38,8 +38,13 @@ import AccountPage from "./AccountPage.vue";
 import Hero from "./Hero.vue";
 import Dashboard from "./Dashboard.vue";
 import SectionTitle from "./SectionTitle.vue";
+import { useSignedIn } from "./session";
+const signedIn = useSignedIn();
 const path = window.location.pathname.replace(/\/$/, "");
 const isLogin = path === login;
+if (isLogin) watch(signedIn, active => {
+  if (active) location.replace("/dashboard");
+});
 const isAccess = path === access;
 const isHome = !isLogin && !isAccess;
 
@@ -169,10 +174,10 @@ onBeforeUnmount(() => {
           :key="id"
           :href="(isHome ? '#' : '/#') + id"
           :aria-current="current === id ? 'location' : undefined"
-          >{{ title }}</a
+          >{{ signedIn && id === "dashboard" ? "Pratinjau" : title }}</a
         >
       </nav>
-      <HeaderActions />
+      <HeaderActions :signed-in="signedIn" />
       <button
         ref="trigger"
         class="menu"
@@ -191,19 +196,19 @@ onBeforeUnmount(() => {
         :href="(isHome ? '#' : '/#') + id"
         :aria-current="current === id ? 'location' : undefined"
         @click="jump(id)"
-      ><span>{{ title }}</span></a>
-      <HeaderActions />
+      ><span>{{ signedIn && id === "dashboard" ? "Pratinjau" : title }}</span></a>
+      <HeaderActions :signed-in="signedIn" />
     </nav>
   </header>
   <a v-if="isHome && scrolled" class="floating-back-top" href="#top" aria-label="Kembali ke Atas" title="Kembali ke Atas">
     <ArrowUp :size="18" aria-hidden="true" />
   </a>
   <PullRefresh v-if="isHome" :disabled="open" />
-  <AccountPage v-if="!isHome" :is-login="isLogin" />
+  <AccountPage :signed-in="signedIn" v-if="!isHome" :is-login="isLogin" />
   <main v-else id="main" tabindex="-1">
     <div id="top"></div>
     <ScrollLayer>
-      <Hero />
+      <Hero :signed-in="signedIn" />
     </ScrollLayer>
     <ScrollLayer>
       <section id="manfaat" tabindex="-1" class="section wrap blueprint">
@@ -425,16 +430,16 @@ onBeforeUnmount(() => {
     </ScrollLayer>
     <ScrollLayer>
       <section class="wrap closing" id="start">
-        <h2>Masuk dengan Akun Anda atau Ajukan Akses untuk OPD</h2>
+        <h2>{{ signedIn ? "Buka Dashboard atau Ajukan Akses untuk OPD" : "Masuk dengan Akun Anda atau Ajukan Akses untuk OPD" }}</h2>
         <p>
           Akun OPD dan pelaksana layanan dibuat dan diaktifkan oleh Dinas
           Kominfo daerah.
         </p>
         <div class="access-grid">
           <article class="lift-card access-login">
-            <h3>Sudah Punya Akun?</h3>
-            <p>Masuk untuk membuka dashboard sesuai peran Anda.</p>
-            <a class="btn dark" :href="login">Masuk</a>
+            <h3>{{ signedIn ? "Kembali ke Dashboard" : "Sudah Punya Akun?" }}</h3>
+            <p>{{ signedIn ? "Lanjutkan pemantauan capaian indikator layanan digital." : "Masuk untuk membuka dashboard sesuai peran Anda." }}</p>
+            <a class="btn dark" :href="signedIn ? '/dashboard' : login">{{ signedIn ? "Dashboard" : "Masuk" }}</a>
           </article>
           <article class="lift-card">
             <h3>OPD atau Layanan Baru</h3>

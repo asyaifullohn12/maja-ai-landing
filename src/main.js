@@ -1,3 +1,4 @@
+import { readSession } from "./session";
 import { createApp } from "vue";
 import "@fontsource-variable/figtree/index.css";
 import "@fontsource-variable/inter/index.css";
@@ -7,14 +8,9 @@ import App from "./App.vue";
 async function mountDashboard() {
   const login = () => location.replace("/login");
   async function check() {
-    try {
-      const response = await fetch("/api/session", { cache: "no-store" });
-      if (response.ok) {
-        const session = await response.json();
-        if (session.email && session.expires > Date.now()) return session;
-      }
-    } catch { /* Fail closed when the session service is unreachable. */ }
-    login();
+    const session = await readSession();
+    if (!session) login();
+    return session;
   }
   const session = await check();
   if (!session) return;

@@ -26,6 +26,7 @@ const indicators = [
   ["Tata Kelola", 64],
   ["Layanan Digital", 57],
 ];
+defineProps({ signedIn: Boolean });
 </script>
 <template>
   <section class="hero" @pointermove="lightGrid" aria-labelledby="hero-title">
@@ -39,7 +40,7 @@ const indicators = [
         bersama AI MAJA.
       </p>
       <div class="actions">
-        <a class="btn dark" :href="login">Masuk ke Platform <ArrowUpRight /></a
+        <a class="btn dark" :href="signedIn ? '/dashboard' : login">{{ signedIn ? "Dashboard" : "Masuk ke Platform" }} <ArrowUpRight /></a
         ><a class="btn white" href="#dashboard">Lihat Contoh Dashboard</a>
       </div>
     </div>

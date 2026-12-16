@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-
 import AccountToast from "./AccountToast.vue";
 import { login } from "./content";
 
-const props = defineProps({ isLogin: Boolean });
+const props = defineProps({ isLogin: Boolean, signedIn: Boolean });
 
 const email = ref("");
 const password = ref("");
@@ -123,7 +123,7 @@ document.querySelector('meta[name="description"]').content = props.isLogin
       <p>Untuk saat ini, akun dibuat dan diaktifkan oleh <strong>Dinas Kominfo daerah Anda</strong>. Silakan hubungi mereka untuk pendaftaran.</p>
       <div class="actions">
         <a class="btn dark" href="/"><ArrowLeft />Kembali ke Beranda</a>
-        <a class="btn outline" :href="login">Masuk <ArrowUpRight /></a>
+        <a class="btn outline" :href="signedIn ? '/dashboard' : login">{{ signedIn ? "Dashboard" : "Masuk" }} <ArrowUpRight /></a>
       </div>
     </section>
   </main>
