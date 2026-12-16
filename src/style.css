@@ -218,14 +218,6 @@ header.scrolled .head-in, header.opened .head-in {
   .head-login:not(.dashboard-link):hover svg { transform: translate(2px, -2px); }
   .dashboard-link:hover svg { transform: scale(1.08); }
 }
-.head-actions .dashboard-link,
-#mobile-nav .head-actions .dashboard-link {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-}
 .head-login svg { transition: transform .24s var(--ease); }
 .menu { transition: background-color .22s, color .22s; }
 .scrolled .desktop a[aria-current], #mobile-nav a[aria-current] { color: var(--blue); }

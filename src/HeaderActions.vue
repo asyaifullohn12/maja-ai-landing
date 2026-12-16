@@ -6,10 +6,10 @@ defineProps({ signedIn: Boolean });
 
 <template>
   <div class="head-actions">
-    <a class="request" :href="access">Ajukan Akses</a>
+    <a v-if="!signedIn" class="request" :href="access">Ajukan Akses</a>
     <a v-if="signedIn" class="head-login dashboard-link" href="/dashboard"
       aria-label="Buka Dashboard" title="Buka Dashboard">
-      <LayoutDashboard :size="20" aria-hidden="true" />
+      <LayoutDashboard :size="18" aria-hidden="true" /> Dashboard
     </a>
     <a v-else class="head-login" :href="login">
       Masuk <ArrowUpRight :size="16" aria-hidden="true" />
