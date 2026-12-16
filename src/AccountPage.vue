@@ -1,58 +1,62 @@
 <script setup>
-import { onBeforeUnmount, ref } from "vue";
-import { ArrowLeft, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail, Info, X } from "lucide-vue-next";
+import { ref } from "vue";
+import { ArrowLeft, ArrowUpRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-vue-next";
+import AccountToast from "./AccountToast.vue";
 import { login } from "./content";
 
 const props = defineProps({ isLogin: Boolean });
 
-const example = { email: "demo@example.com", password: "demo123" };
-const progress = ref({ email: 0, password: 0 });
+const email = ref("");
+const password = ref("");
+const remember = ref(false);
 const visible = ref(false);
-const notice = ref(false);
+const toast = ref(null);
 const helpOpen = ref(false);
-const invalidField = ref("");
-let dismissTimer;
-const passwordField = ref(null);
+const pending = ref(false);
+const error = ref("");
 
-// Store only how much of each fixed example was typed.
-function edit(field, event) {
-  const input = event.target;
-  const sample = example[field];
-  const value = field === "email" ? input.value.toLowerCase() : input.value;
-  if (!sample.startsWith(value)) {
-    input.value = sample.slice(0, progress.value[field]);
-    invalidField.value = field;
-    return;
-  }
-  invalidField.value = "";
-  progress.value[field] = value.length;
-  input.value = value;
-}
-
-function closeNotice() {
-  clearTimeout(dismissTimer);
-  notice.value = false;
-}
-
-function loginNotice() {
+async function signIn() {
+  if (pending.value) return;
   visible.value = false;
-  invalidField.value = "";
   helpOpen.value = false;
-  notice.value = true;
-  clearTimeout(dismissTimer);
-  dismissTimer = setTimeout(closeNotice, 5000);
+  pending.value = true;
+  try {
+    // Keep unrelated credentials on the device. The server independently verifies the account.
+    const address = email.value.trim().toLowerCase();
+    const fingerprint = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(address));
+    if (btoa(String.fromCharCode(...new Uint8Array(fingerprint))) !== "tvOIRb9CeKgUu/vP/s6b70nX7ltd+04mlx6Ln54/Vag=") {
+      error.value = "Gunakan akun demo Pimpinan.";
+    } else {
+      const response = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Maja": "demo" },
+        body: JSON.stringify({ email: address, password: password.value, remember: remember.value }),
+      });
+      if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+        location.replace("/dashboard");
+        return;
+      }
+      error.value = response.status === 401 ? "Email atau kata sandi salah."
+        : response.status === 429 ? "Terlalu banyak percobaan. Coba lagi dalam satu menit."
+        : "Login belum tersedia. Silakan coba lagi nanti.";
+    }
+  } catch {
+    error.value = "Koneksi terputus. Silakan coba lagi.";
+  } finally {
+    password.value = "";
+    pending.value = false;
+  }
+  toast.value.show();
 }
-
-onBeforeUnmount(closeNotice);
 
 document.title = props.isLogin ? "Login · AI MAJA" : "Ajukan Akses · AI MAJA";
 document.querySelector('meta[name="description"]').content = props.isLogin
-  ? "Halaman masuk AI MAJA. Login belum aktif."
+  ? "Login demo Dashboard Pimpinan."
   : "Informasi pengajuan akses AI MAJA untuk OPD dan Pelaksana Layanan.";
 </script>
 
 <template>
-  <main id="main" tabindex="-1" class="account-page" :class="{ preview: isLogin }" @keydown.esc="closeNotice">
+  <main id="main" tabindex="-1" class="account-page" :class="{ preview: isLogin }">
     <div class="account-sky" aria-hidden="true"></div>
 
     <template v-if="isLogin">
@@ -60,50 +64,36 @@ document.querySelector('meta[name="description"]').content = props.isLogin
       <section class="sheet login-sheet" aria-labelledby="login-title">
         <img class="account-logo" src="/maja.png" alt="" width="56" height="56" />
         <h1 id="login-title"><span class="access-sr">Login </span>AI MAJA</h1>
-        <p class="tagline">Governance Intelligence</p>
+        <p class="tagline">Demo Dashboard Pimpinan</p>
 
-        <div class="login-fields" role="group" aria-label="Login">
+        <p class="field-note">Gunakan akun demo khusus situs ini. Jangan masukkan kata sandi akun resmi MAJA AI.</p>
+        <form class="login-fields" aria-label="Login" @submit.prevent="signIn">
           <div class="login-row">
             <Mail :size="18" aria-hidden="true" />
-            <input type="text" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false"
-              aria-label="Email" placeholder="Email" :aria-invalid="invalidField === 'email'"
-              :value="example.email.slice(0, progress.email)" @input="edit('email', $event)"
-              @keydown.enter.prevent="passwordField.focus()" />
+            <input v-model.trim="email" type="email" autocomplete="off" required maxlength="254"
+              aria-label="Email" placeholder="Email akun demo" />
           </div>
           <div class="login-row">
             <LockKeyhole :size="18" aria-hidden="true" />
-            <input ref="passwordField" id="example-password" :type="visible ? 'text' : 'password'"
-              autocomplete="new-password" autocapitalize="none" spellcheck="false"
-              aria-label="Password" placeholder="Password" :aria-invalid="invalidField === 'password'"
-              :value="example.password.slice(0, progress.password)" @input="edit('password', $event)"
-              @keydown.enter.prevent="$refs.loginButton.focus()" />
+            <input v-model="password" id="example-password" :type="visible ? 'text' : 'password'"
+              autocomplete="new-password" required maxlength="128" spellcheck="false"
+              aria-label="Password" placeholder="Kata sandi akun demo" />
             <button class="eye" type="button" aria-controls="example-password"
               :aria-label="visible ? 'Sembunyikan password' : 'Tampilkan password'"
               @mousedown.prevent @click="visible = !visible">
               <component :is="visible ? Eye : EyeOff" :size="19" aria-hidden="true" />
             </button>
           </div>
-          <p v-if="invalidField" class="field-note" role="alert">Kolom uji ini tidak menerima data pribadi.</p>
           <div class="options">
-            <label><input type="checkbox" autocomplete="off" />Ingat perangkat ini</label>
+            <label><input v-model="remember" type="checkbox" autocomplete="off" />Ingat perangkat ini</label>
             <button type="button" aria-controls="help" :aria-expanded="helpOpen"
               @click="helpOpen = !helpOpen">Lupa sandi?</button>
           </div>
-          <p v-show="helpOpen" id="help" class="field-note">Hubungi Dinas Kominfo daerah Anda untuk bantuan akses akun.</p>
-          <button ref="loginButton" class="btn dark login-button" type="button" @click="loginNotice">Login</button>
-        </div>
+          <p v-show="helpOpen" id="help" class="field-note">Hubungi pengelola demo untuk bantuan akses.</p>
+          <button class="btn dark login-button" type="submit" :disabled="pending">{{ pending ? "Memeriksa…" : "Login" }}</button>
+        </form>
       </section>
-      <div class="toast-region" role="status" aria-live="polite">
-        <Transition name="toast">
-          <div v-if="notice" class="notice">
-            <Info :size="19" aria-hidden="true" />
-            <span>Login masih dalam perbaikan. Silakan coba lagi nanti.</span>
-            <button type="button" aria-label="Tutup pemberitahuan" @click="closeNotice">
-              <X :size="17" aria-hidden="true" />
-            </button>
-          </div>
-        </Transition>
-      </div>
+      <AccountToast ref="toast">{{ error }}</AccountToast>
     </template>
 
     <section v-else class="sheet request-sheet" aria-labelledby="request-title">
@@ -194,7 +184,7 @@ document.querySelector('meta[name="description"]').content = props.isLogin
 .login-sheet h1 { font-weight: 750; font-size: 2rem; margin: 10px 0 2px; }
 .tagline { font-size: .92rem; }
 .login-fields { margin-top: 28px; }
-.options button, .eye, .notice button {
+.options button, .eye {
   background: transparent;
   padding: 0;
   border-radius: 6px;
@@ -202,7 +192,7 @@ document.querySelector('meta[name="description"]').content = props.isLogin
 .options button { color: var(--deep); font-weight: 600; }
 .options button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .field-note { margin: 10px 0; font-size: .82rem; text-align: left; }
-.login-row, .options, .options label, .notice {
+.login-row, .options, .options label {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -234,8 +224,8 @@ document.querySelector('meta[name="description"]').content = props.isLogin
 }
 .login-row input::placeholder { color: var(--sub); font-size: .9rem; }
 .login-row + .login-row { margin-top: 14px; }
-.eye, .notice button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
-.eye:hover, .notice button:hover { background: var(--tint); color: var(--deep); }
+.eye { display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.eye:hover { background: var(--tint); color: var(--deep); }
 .options {
   justify-content: space-between;
   flex-wrap: wrap;
@@ -248,34 +238,6 @@ document.querySelector('meta[name="description"]').content = props.isLogin
 .options label, .options button { min-height: 44px; }
 .options input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
 .login-button { width: 100%; }
-.toast-region {
-  position: fixed;
-  z-index: 20;
-  top: max(20px, env(safe-area-inset-top));
-  right: max(20px, env(safe-area-inset-right));
-  width: min(348px, 100% - 32px);
-  pointer-events: none;
-}
-.notice {
-  pointer-events: auto;
-  padding: 10px 6px 10px 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 10px 32px #0a1f3d2b;
-  background: white;
-  color: var(--deep);
-  text-align: left;
-  font-size: .84rem;
-  line-height: 1.5;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .toast-enter-active, .toast-leave-active { transition: opacity .18s, transform .24s var(--ease); }
-  .toast-enter-from, .toast-leave-to { transform: translateY(-10px); opacity: 0; }
-}
-@media (max-width: 660px) {
-  .toast-region { top: max(64px, env(safe-area-inset-top)); right: 16px; }
-}
-.notice span { flex: 1; }
 .back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 520px) {
   .account-page { padding-inline: 16px; }

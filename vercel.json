@@ -5,7 +5,17 @@
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/login", "destination": "/index.html" },
-    { "source": "/ajukan-akses", "destination": "/index.html" }
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ajukan-akses",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:page(dashboard|pengaturan|riwayat|literasi|profil)",
+      "destination": "/index.html"
+    }
   ]
 }

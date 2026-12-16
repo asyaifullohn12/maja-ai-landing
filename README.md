@@ -18,13 +18,33 @@ npm run build
 npm run preview
 ```
 
+## Dashboard Pimpinan
+
+Buka `/login` dengan akun demo Pimpinan. API memeriksa sesi sebelum aplikasi memuat dashboard. Data contoh dan kode tampilan tersedia di repositori publik. Jangan gunakan data internal. Interaksi dashboard berlangsung di browser. Muat ulang untuk kembali ke pengaturan awal.
+
+- `src/pimpinan/data.js` memuat data contoh dari Beranda Pimpinan, termasuk empat layanan dan 20 indikator. Skor kosong ditampilkan sebagai tanda pisah. Skor total mengikuti tabel sumber.
+- Radar menampilkan indeks PEMDI dan tujuh domain. Pilih nama domain untuk melihat indikatornya. Grafik batang merangkum jumlah indikator per domain. Rincian skor per domain tidak tersedia pada tampilan sumber.
+- Super Agent AI dan submenu indikator membuka ruang percakapan lokal. Pesan tidak dikirim atau disimpan. Menu profil tidak mengubah data akun. Log Out menghapus cookie sesi di browser ini.
+
+## Halaman Pimpinan
+
+Navigasi juga tersedia melalui URL langsung berikut. Gunakan konfigurasi fallback SPA ke `/index.html` saat menjalankan build di server statis.
+
+- `/profil` dibuka lewat menu Pimpinan. Nama lengkap, jabatan, dan unit kerja dapat diubah sementara di tab browser ini. Muat ulang untuk mengembalikan data awal. Ketiga kolom kata sandi dapat dicoba dengan data fiktif. Aplikasi tidak menyimpan atau mengirim isian. Isian dikosongkan saat meninggalkan tab Ubah Kata Sandi atau menekan tombolnya. Tombol menampilkan pemberitahuan pengembangan tanpa mengubah akun.
+- `/pengaturan` memuat lima bagian hanya-baca. Daftar indikator penilaian berbeda dengan daftar indikator monitoring. Datanya berada di `src/pimpinan/settingsData.js`.
+- `/riwayat` memuat tampilan kosong untuk tujuh aspek, sesuai tampilan saat peninjauan. Tidak ada laporan yang diambil dari akun pengguna.
+- `/literasi` berisi materi di `src/pimpinan/literacy.js`. Pratinjau dan unduhan PDF mengarah ke situs MAJA AI ketika dipilih dan memerlukan internet.
+
 ## Deployment
 
-Unggah **isi dist/** ke direktori publik hosting statis. Untuk hosting yang membangun dari Git, gunakan perintah instalasi `npm ci`, perintah build `npm run build`, dan direktori keluaran `dist`. Sajikan build dari direktori utama domain. Konfigurasi Vercel sudah tersedia di `vercel.json`. Untuk hosting lain, arahkan permintaan `/login` dan `/ajukan-akses` ke `/index.html` melalui aturan rewrite agar URL langsung dan pemuatan ulang berfungsi.
+Deploy proyek lengkap melalui integrasi GitHub Vercel pada cabang main. Jalankan `npm ci` lalu `npm run build`. Folder dist saja tidak menyertakan fungsi Node.js `/api/session`.
+
+Atur `MAJA_ACCOUNT` di .env.local dan sebagai variabel sensitif di Vercel Production. Formatnya `email:salt:hash:key`. Gunakan salt acak 16 byte dalam hex sebagai teks masukan scrypt Node (N=32768, r=8, p=1, maxmem=67108864), hasil 64 byte dalam hex dan kunci HMAC acak 32 byte dalam hex. Jika alamat akun berubah, perbarui juga sidik SHA-256 base64 alamat huruf kecil di src/AccountPage.vue. Gunakan HTTPS atau localhost. Ganti kunci saat mengganti password, lalu deploy ulang. Tanpa konfigurasi ini login dinonaktifkan. Jangan gunakan prefiks VITE_ untuk rahasia.
+
 
 ## Halaman akun
 
-- `/login` menggunakan isian uji terbatas. Hanya tombol Login yang memunculkan pemberitahuan perbaikan selama lima detik. Tidak ada autentikasi, penyimpanan akun, atau pengiriman kredensial.
+- `/login` menerima satu akun demo. Cookie HttpOnly berlaku maksimal 8 jam atau 7 hari jika perangkat diingat. Pembatasan percobaan berlaku per instans fungsi. Tidak terhubung ke layanan resmi.
 - `/ajukan-akses` menjelaskan bahwa pendaftaran mandiri masih dalam pengembangan dan mengarahkan pengunjung untuk menghubungi Dinas Kominfo daerah.
 
 ## Mengubah konten
@@ -57,7 +77,7 @@ Setelah mengedit dan memeriksa hasil lokal, publikasikan pembaruan dengan perint
 
 ```sh
 npm run build
-git add src public index.html package.json package-lock.json vite.config.js vercel.json
+git add api src public index.html package.json package-lock.json vite.config.js vercel.json
 git commit -m "Update landing page"
 git push origin main
 ```
