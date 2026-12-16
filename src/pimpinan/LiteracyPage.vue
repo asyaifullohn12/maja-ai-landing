@@ -140,10 +140,13 @@ async function copyExample(i) {
           :aria-current="active===id?'location':null" @click="jump(id)">{{label}}</button>
       </div>
       <button class="ld-icon" aria-label="Geser daftar isi ke kanan" :disabled="atEnd" @click="slide(1)"><ChevronRight/></button>
-      <button v-show="showBack" class="back-start" aria-label="Kembali ke atas" title="Kembali ke atas" @click="backToTop">
-        <ArrowUp aria-hidden="true"/><span>Kembali ke atas</span>
-      </button>
     </nav>
+    <Teleport to="body">
+      <button v-if="showBack" type="button" class="floating-back-top literacy-back"
+        aria-label="Kembali ke atas" title="Kembali ke atas" @click="backToTop">
+        <ArrowUp :size="18" aria-hidden="true"/>
+      </button>
+    </Teleport>
     <div class="reading-pair">
       <section id="pemdi" tabindex="-1" class="ld-panel">
         <h2><BookOpen/>Apa itu PEMDI?</h2>
@@ -291,7 +294,7 @@ async function copyExample(i) {
 .facts span { gap:7px; font-weight:530; }
 .facts svg { width:19px; height:19px; }
 .literacy .contents {
-  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:4px;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px;
   position:sticky; top:var(--bar); z-index:4; align-self:start;
   height:var(--toc-height); padding:5px; background:white;
   border:1px solid var(--edge); border-radius:14px; box-shadow:0 3px 12px #163e7110;
@@ -351,7 +354,7 @@ ol { list-style:none; padding:0; margin-top:18px; }
 .guide-row div { gap:20px; flex:none; }
 .guide-row a { padding:10px 14px; color:white; background:var(--blue); font-size:.825rem; font-weight:570; }
 .guide-row a:hover { background:var(--deep); }
-.guide-row svg,.example svg,.back-start svg { width:17px; height:17px; }
+.guide-row svg,.example svg { width:17px; height:17px; }
 iframe { width:100%; height:min(75vh,760px); border:1px solid var(--edge); border-radius:10px; margin-top:16px; }
 .templates { display:grid; grid-template-columns:1fr 1fr; gap:0 32px; margin:22px 0 4px; }
 .templates>div { display:grid; grid-template-columns:auto 1fr; align-items:start; column-gap:12px; padding:19px 0; border-top:1px solid var(--edge); }
@@ -386,17 +389,15 @@ li::marker { color:var(--blue); }
   .credit dl div+div { padding:0; border:0; }
   .literacy .credit dd { margin-top:3px; text-wrap:pretty; }
 }
-.contents .back-start {
-  display:flex; align-items:center; justify-content:center; gap:7px; height:42px;
-  padding-inline:13px; border-radius:9px; background:var(--blue); color:white;
-  font-size:.815rem; font-weight:580; white-space:nowrap; animation:ld-in .18s ease-out;
+.floating-back-top.literacy-back {
+  right:calc(7px + env(safe-area-inset-right));
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  padding:0;
+  z-index:6;
+  animation:ld-in .18s ease-out;
 }
-.contents .back-start:hover { background:var(--deep); }
-.contents .back-start:focus-visible { outline-offset:2px; }
-@media(max-width:1080px) {
-  .contents .back-start { width:42px; padding:0; margin-right:5px; }
-  .back-start span { display:none; }
-  .back-start svg { width:19px; height:19px; }
+@media(prefers-reduced-motion:reduce) {
+  .floating-back-top.literacy-back { animation:none; }
 }
 @media(max-width:960px) {
   .reading-pair { grid-template-columns:minmax(0,1fr); }

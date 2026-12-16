@@ -32,6 +32,7 @@ const panel = ref("");
 const previous = ref([]);
 const agent = ref(null);
 const chatKey = ref(0);
+const model = ref("Medium");
 const chart = ref("Radar");
 const view = ref("Ringkasan");
 const historySearch = ref("");
@@ -188,7 +189,7 @@ async function show(name, back = false) {
     </Teleport>
 
     <main id="overview" tabindex="-1" ref="page" :class="{'chat-mode':agent}">
-      <AgentChat v-if="agent" :key="(agent.id || 'super') + ':' + chatKey" :indicator="agent==='super'?undefined:agent"/>
+      <AgentChat v-if="agent" v-model:model="model" :key="(agent.id || 'super') + ':' + chatKey" :indicator="agent==='super'?undefined:agent"/>
       <component :is="currentView" v-else-if="currentView"/>
       <template v-else>
       <div class="ld-heading">

@@ -364,3 +364,8 @@ body:has(.leader dialog[open]) { overflow:hidden; }
   .ld-grid:not(.wide) .ld-action svg { display:none; }
   .ld-metrics button:last-child .ld-number { font-size:1.04rem; }
 }
+
+/* Keep the floating control outside the reading column at every scroll position. */
+.leader main:has(> .literacy) {
+  padding-right:max(2.3vw, calc(50px + env(safe-area-inset-right)));
+}
