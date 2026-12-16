@@ -19,8 +19,8 @@ export const nav = [
   ["kecerdasan", "Kecerdasan AI"],
   ["dashboard", "Dashboard"],
 ];
-export const login = "https://majaai.co.id/login";
-export const access = "https://majaai.co.id/ajukan-akses";
+export const login = "/login";
+export const access = "/ajukan-akses";
 export const benefits = [
   [
     Files,

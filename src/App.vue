@@ -34,9 +34,15 @@ import ScrollLayer from "./ScrollLayer.vue";
 import PullRefresh from "./PullRefresh.vue";
 import HeaderActions from "./HeaderActions.vue";
 import MaturityChart from "./MaturityChart.vue";
+import AccountPage from "./AccountPage.vue";
 import Hero from "./Hero.vue";
 import Dashboard from "./Dashboard.vue";
 import SectionTitle from "./SectionTitle.vue";
+const path = window.location.pathname.replace(/\/$/, "");
+const isLogin = path === login;
+const isAccess = path === access;
+const isHome = !isLogin && !isAccess;
+
 const open = ref(false),
   trigger = ref(null),
   header = ref(null),
@@ -64,6 +70,7 @@ let pipelineSteps = [];
 function update() {
   frame = 0;
   scrolled.value = window.scrollY > 24;
+  if (!isHome) return;
   const readingPoint = window.innerHeight * 0.52;
   readingStep.value = Math.max(0, pipelineSteps.findLastIndex(
     step => step.getBoundingClientRect().top <= readingPoint
@@ -96,7 +103,7 @@ function resize() {
   if (open.value && !trigger.value?.getClientRects().length) open.value = false;
   scheduleUpdate();
 }
-onMounted(() => {
+function observeLanding() {
   flowObserver = new IntersectionObserver(([entry]) => { flowVisible.value = entry.isIntersecting; });
   flowObserver.observe(flowDiagram.value);
   featureObserver = new IntersectionObserver(entries => {
@@ -113,12 +120,17 @@ onMounted(() => {
     id,
     heading: document.getElementById(id).querySelector("h2"),
   }));
+}
+
+onMounted(() => {
+  if (isLogin) return;
+  if (isHome) observeLanding();
   update();
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   window.addEventListener("resize", resize);
   document.addEventListener("keydown", escape);
   document.addEventListener("pointerdown", outside);
-  if (location.hash)
+  if (isHome && location.hash)
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
 onBeforeUnmount(() => {
@@ -134,6 +146,7 @@ onBeforeUnmount(() => {
 <template>
   <a class="skip" href="#main">Lewati ke konten</a>
   <header
+    v-if="!isLogin"
     ref="header"
     :class="{ scrolled, opened: open }"
     @focusout="
@@ -144,9 +157,9 @@ onBeforeUnmount(() => {
   >
     <div class="head-in">
       <a
-        href="#top"
+        :href="isHome ? '#top' : '/'"
         class="brand"
-        aria-label="AI MAJA, kembali ke atas"
+        :aria-label="isHome ? 'AI MAJA, kembali ke atas' : 'AI MAJA, beranda'"
         @click="open = false"
         ><img :src="logo" alt="" />AI MAJA</a
       >
@@ -154,7 +167,7 @@ onBeforeUnmount(() => {
         <a
           v-for="[id, title] in nav"
           :key="id"
-          :href="'#' + id"
+          :href="(isHome ? '#' : '/#') + id"
           :aria-current="current === id ? 'location' : undefined"
           >{{ title }}</a
         >
@@ -175,18 +188,19 @@ onBeforeUnmount(() => {
       <a
         v-for="[id, title] in nav"
         :key="id"
-        :href="'#' + id"
+        :href="(isHome ? '#' : '/#') + id"
         :aria-current="current === id ? 'location' : undefined"
         @click="jump(id)"
       ><span>{{ title }}</span></a>
       <HeaderActions />
     </nav>
   </header>
-  <a v-if="scrolled" class="floating-back-top" href="#top" aria-label="Kembali ke Atas" title="Kembali ke Atas">
+  <a v-if="isHome && scrolled" class="floating-back-top" href="#top" aria-label="Kembali ke Atas" title="Kembali ke Atas">
     <ArrowUp :size="18" aria-hidden="true" />
   </a>
-  <PullRefresh :disabled="open" />
-  <main id="main" tabindex="-1">
+  <PullRefresh v-if="isHome" :disabled="open" />
+  <AccountPage v-if="!isHome" :is-login="isLogin" />
+  <main v-else id="main" tabindex="-1">
     <div id="top"></div>
     <ScrollLayer>
       <Hero />
@@ -434,13 +448,13 @@ onBeforeUnmount(() => {
       </section>
     </ScrollLayer>
   </main>
-  <footer class="wrap">
+  <footer v-if="!isLogin" class="wrap" :class="{ 'access-footer': isAccess }">
     <div class="foot">
       <div>
         <a
-          href="#top"
+          :href="isHome ? '#top' : '/'"
           class="footer-brand"
-          aria-label="AI MAJA, kembali ke atas"
+          :aria-label="isHome ? 'AI MAJA, kembali ke atas' : 'AI MAJA, beranda'"
         >
           <img :src="logo" alt="" />
           <span class="footer-brand-copy">
@@ -453,6 +467,6 @@ onBeforeUnmount(() => {
         Universitas Brawijaya dan PT Link Apisindo Media
       </p>
     </div>
-    <div class="wordmark" aria-hidden="true">AI MAJA</div>
+    <div v-if="isHome" class="wordmark" aria-hidden="true">AI MAJA</div>
   </footer>
 </template>

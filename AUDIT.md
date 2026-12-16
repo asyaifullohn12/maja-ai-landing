@@ -23,4 +23,7 @@ Logo PNG disalin dari situs resmi. Biru utama #0F55B5, biru pekat #0A3F94, warna
 - Menu seluler dibuka dengan Enter, ditutup dengan Escape, dan memilih Dashboard memindahkan fokus ke section tujuan.
 - Lima tautan navigasi desktop dan CTA contoh dashboard berhasil diaktifkan dengan keyboard. Semua anchor mengarah ke ID yang ada.
 - Panah kanan mengaktifkan panel OPD, End mengaktifkan Eksekutif. Enter membuka matriks hak akses.
-- URL publik /login dan /ajukan-akses mengembalikan HTTP 200. Verifikasi CTA eksternal mencakup tujuan publik hingga respons HTTP, tanpa transaksi akun.
+
+## Pembaruan 16 Desember 2026
+
+Kedua CTA kini membuka halaman internal. Pengujian di Chromium mencakup tujuh lebar layar dari 320 hingga 1440 piksel, pemuatan ulang, navigasi melalui menu seluler, dan tautan kembali ke beranda. Halaman Masuk hanya menampilkan pratinjau. Ajukan Akses menjelaskan proses pendaftaran melalui Dinas Kominfo daerah.

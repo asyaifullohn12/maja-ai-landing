@@ -266,6 +266,10 @@ header.scrolled .request:hover, #mobile-nav .request:hover { background: var(--t
   text-align: center;
   padding: 128px 0 0;
   overflow: hidden;
+  clip-path: ellipse(116% 100% at 50% 0);
+}
+.hero,
+.account-sky {
   background:
     linear-gradient(
       180deg,
@@ -275,8 +279,8 @@ header.scrolled .request:hover, #mobile-nav .request:hover { background: var(--t
       #79bcde80
     ),
     url("./assets/sky.jpg") center 47% / cover;
-  clip-path: ellipse(116% 100% at 50% 0);
 }
+.account-sky:before,
 .hero:before,
 .closing:before,
 .blueprint:before {
@@ -1803,4 +1807,18 @@ header.opened .head-in {
 }
 @media (max-width:650px) {
  :root { --content-gutter: 44px; }
+}
+
+.access-footer .foot {
+  padding-block: 24px;
+  border-bottom: 0;
+  align-items: center;
+}
+@media (max-width: 800px) {
+  .access-footer .foot { justify-items: center; }
+  .access-footer .institutions { text-align: center; text-wrap: balance; }
+}
+@media (max-width: 520px) {
+  .access-footer { width: calc(100% - 32px); }
+  .access-footer .institutions { font-size: .78rem; }
 }

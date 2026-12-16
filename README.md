@@ -1,6 +1,6 @@
 # AI MAJA · Governance Intelligence
 
-Landing page berbahasa Indonesia berbasis Vue 3 dan Vite. Proyek ini memuat halaman publik, tiga pratinjau dashboard, dan aset lokal. Tautan masuk serta pengajuan akses menuju platform Maja AI.
+Landing page berbahasa Indonesia berbasis Vue 3 dan Vite. Proyek ini memuat halaman publik, tiga pratinjau dashboard, dan aset lokal. Tombol Masuk dan Ajukan Akses mengarah ke halaman internal di domain yang sama.
 
 ## Menjalankan proyek
 
@@ -20,15 +20,19 @@ npm run preview
 
 ## Deployment
 
-Unggah **isi dist/** ke direktori publik hosting statis. Untuk hosting yang membangun dari Git, gunakan perintah instalasi `npm ci`, perintah build `npm run build`, dan direktori keluaran `dist`. Konfigurasi base relatif mendukung hosting di root maupun subdirektori.
+Unggah **isi dist/** ke direktori publik hosting statis. Untuk hosting yang membangun dari Git, gunakan perintah instalasi `npm ci`, perintah build `npm run build`, dan direktori keluaran `dist`. Sajikan build dari direktori utama domain. Konfigurasi Vercel sudah tersedia di `vercel.json`. Untuk hosting lain, arahkan permintaan `/login` dan `/ajukan-akses` ke `/index.html` melalui aturan rewrite agar URL langsung dan pemuatan ulang berfungsi.
 
-Untuk mengganti beranda pada domain majaai.co.id, arahkan rute halaman utama ke build ini dan pertahankan routing aplikasi yang melayani /login serta /ajukan-akses. Gunakan direktori aset terpisah jika server sudah menyajikan bundle aplikasi dari /assets/.
+## Halaman akun
+
+- `/login` menampilkan pratinjau dengan contoh kolom statis dan tombol Login nonaktif. Halaman ini tidak menerima, menyimpan, atau mengirim kredensial. Pengunjung dapat membuka contoh Dashboard di beranda.
+- `/ajukan-akses` menjelaskan bahwa pendaftaran mandiri masih dalam pengembangan dan mengarahkan pengunjung untuk menghubungi Dinas Kominfo daerah.
 
 ## Mengubah konten
 
 - src/content.js berisi tujuan CTA, navigasi, peran, hak akses, fitur, tujuan platform, dan agen AI.
 - src/Hero.vue memuat panel pembuka dan ilustrasi maturity.
 - src/Dashboard.vue memuat dataset contoh beserta interaksi tab.
+- src/AccountPage.vue memuat kedua tampilan akun.
 - src/App.vue menyusun navigasi dan urutan section.
 - src/style.css mengatur palet, layout, breakpoint, fokus, serta reduced motion.
 
