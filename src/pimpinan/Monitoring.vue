@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { ArrowUpDown, ArrowDown, ArrowUp, ChevronRight, Search, Building2, List, Grid3X3, ChevronDown, Layers, RotateCcw } from "lucide-vue-next";
+import { ArrowUpDown, ArrowDown, ArrowUp, ChevronRight, Search, SearchX, Building2, List, Grid3X3, ChevronDown, Layers, RotateCcw } from "lucide-vue-next";
 import { indicators, domains, services } from "./data";
 
 const view = defineModel({type:String});
@@ -94,7 +94,11 @@ function reset(){
         </tbody>
       </table>
     </div>
-    <p v-else class="ld-empty">Layanan tidak ditemukan. <button class="ld-link" @click="reset">Hapus filter</button></p>
+    <div v-else class="blank-data" role="status">
+      <SearchX aria-hidden="true"/>
+      <strong>Layanan tidak ditemukan.</strong>
+      <button class="ld-link" @click="reset">Hapus filter</button>
+    </div>
     <div class="ld-count" role="status">
       <span>Menampilkan {{filtered.length}} dari {{services.length}} layanan</span>
       <span>— Skor tidak tersedia</span>

@@ -16,6 +16,7 @@ const shortcuts = [
 const contents = ref(null);
 const track = ref(null);
 const active = ref("pemdi");
+const showBack = ref(false);
 const atStart = ref(true);
 const atEnd = ref(false);
 let sections = [];
@@ -39,6 +40,7 @@ function reveal(id) {
 }
 function syncReading() {
   frame = 0;
+  showBack.value = window.scrollY > 8;
   const nav = contents.value;
   const offset = parseFloat(getComputedStyle(nav).top) + nav.offsetHeight;
   const line = offset + Math.min(112, Math.max(24, (window.innerHeight - offset) * .16));
@@ -97,6 +99,12 @@ const preview = ref(false);
 const expanded = ref(0);
 const copied = ref(-1);
 const message = ref("");
+function backToTop() {
+  preferred = "";
+  document.getElementById("awal").focus({ preventScroll:true });
+  window.scrollTo({ top:0 });
+  track.value.scrollTo({ left:0 });
+}
 function jump(id) {
   preferred = id;
   const target = document.getElementById(id);
@@ -132,6 +140,9 @@ async function copyExample(i) {
           :aria-current="active===id?'location':null" @click="jump(id)">{{label}}</button>
       </div>
       <button class="ld-icon" aria-label="Geser daftar isi ke kanan" :disabled="atEnd" @click="slide(1)"><ChevronRight/></button>
+      <button v-show="showBack" class="back-start" aria-label="Kembali ke atas" title="Kembali ke atas" @click="backToTop">
+        <ArrowUp aria-hidden="true"/><span>Kembali ke atas</span>
+      </button>
     </nav>
     <div class="reading-pair">
       <section id="pemdi" tabindex="-1" class="ld-panel">
@@ -165,7 +176,7 @@ async function copyExample(i) {
       <section id="sosialisasi" tabindex="-1" class="ld-panel">
         <h2><FilesIcon/>Dokumen Sosialisasi</h2>
         <p>Materi sosialisasi PEMDI yang dapat diunduh.</p>
-        <div class="absent"><FolderOpen/>Dokumen sosialisasi belum tersedia.</div>
+        <div class="blank-data"><FolderOpen/><strong>Dokumen sosialisasi belum tersedia.</strong></div>
       </section>
     </div>
 
@@ -238,7 +249,6 @@ async function copyExample(i) {
       </dl>
       <p>Didanai oleh <strong>Hilirriset</strong>.</p>
     </section>
-    <button class="ld-link back-start" @click="jump('awal')"><ArrowUp/>Kembali ke atas</button>
   </div>
 </template>
 
@@ -248,7 +258,7 @@ async function copyExample(i) {
   --reading-pad:clamp(18px,2vw,30px);
   display:grid; gap:var(--reading-gap); grid-template-columns:minmax(0,1fr); }
 .literacy { --toc-height:56px; }
-.literacy :is(section[tabindex],section button,section a,.back-start) {
+.literacy :is(section[tabindex],section button,section a) {
   scroll-margin-top:calc(var(--bar) + var(--toc-height) + 16px);
 }
 .literacy h2, .facts, .facts span, .guide-row, .guide-row div, .guide-row a, .example, .faq-row button, .how li {
@@ -281,7 +291,7 @@ async function copyExample(i) {
 .facts span { gap:7px; font-weight:530; }
 .facts svg { width:19px; height:19px; }
 .literacy .contents {
-  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:4px;
   position:sticky; top:var(--bar); z-index:4; align-self:start;
   height:var(--toc-height); padding:5px; background:white;
   border:1px solid var(--edge); border-radius:14px; box-shadow:0 3px 12px #163e7110;
@@ -334,7 +344,7 @@ ol { list-style:none; padding:0; margin-top:18px; }
 .how+p { margin-top:21px; }
 #laporan .how li { align-items:flex-start; }
 #laporan .how strong { display:block; padding-top:3px; }
-.absent { padding:34px 10px; margin-top:18px; background:var(--pale); border-radius:10px; color:var(--sub); display:grid; justify-items:center; gap:12px; text-align:center; }
+.literacy .blank-data { margin-top:18px; }
 .guide-switch { margin:18px 0; }
 .guide-switch button { flex:1; justify-content:center; min-height:42px; text-align:center; line-height:1.45; }
 .guide-row, .example, .faq-row button { justify-content:space-between; }
@@ -376,7 +386,18 @@ li::marker { color:var(--blue); }
   .credit dl div+div { padding:0; border:0; }
   .literacy .credit dd { margin-top:3px; text-wrap:pretty; }
 }
-.back-start { justify-self:end; padding:10px; }
+.contents .back-start {
+  display:flex; align-items:center; justify-content:center; gap:7px; height:42px;
+  padding-inline:13px; border-radius:9px; background:var(--blue); color:white;
+  font-size:.815rem; font-weight:580; white-space:nowrap; animation:ld-in .18s ease-out;
+}
+.contents .back-start:hover { background:var(--deep); }
+.contents .back-start:focus-visible { outline-offset:2px; }
+@media(max-width:1080px) {
+  .contents .back-start { width:42px; padding:0; margin-right:5px; }
+  .back-start span { display:none; }
+  .back-start svg { width:19px; height:19px; }
+}
 @media(max-width:960px) {
   .reading-pair { grid-template-columns:minmax(0,1fr); }
   .guide-row { flex-direction:column; align-items:flex-start; }

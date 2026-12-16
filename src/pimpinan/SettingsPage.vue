@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import {
-  Files, Scale, ListChecks, MessageSquareText, Target, Search, Eye, RotateCcw, ChevronDown,
+  Files, Scale, ListChecks, MessageSquareText, Target, Search, SearchX, Eye, RotateCcw, ChevronDown,
   ChevronLeft, ChevronRight, X, FolderOpen, LockKeyhole,
 } from "lucide-vue-next";
 import { indicators, summary } from "./data";
@@ -87,7 +87,7 @@ function resetList() {
       <div class="ld-grid">
         <table>
           <thead><tr><th>Dokumen</th><th>Status</th><th class="end">Action</th></tr></thead>
-          <tbody><tr><td colspan="3"><div class="blank-data"><FolderOpen :size="35"/>Belum ada dokumen.</div></td></tr></tbody>
+          <tbody><tr><td colspan="3"><div class="blank-data"><FolderOpen/><strong>Belum ada dokumen.</strong></div></td></tr></tbody>
         </table>
       </div>
     </template>
@@ -109,7 +109,7 @@ function resetList() {
               <td class="end"><button class="ld-icon" :aria-label="'Lihat '+a.name" title="Lihat detail indikator" @click="detail(a)"><Eye :size="18"/></button></td>
             </tr>
             <tr v-if="!filtered.length"><td colspan="4">
-              <div class="blank-data">Indikator tidak ditemukan.<button class="ld-link" @click="resetList">Atur ulang filter</button></div>
+              <div class="blank-data" role="status"><SearchX/><strong>Indikator tidak ditemukan.</strong><button class="ld-link" @click="resetList">Atur ulang filter</button></div>
             </td></tr>
           </tbody>
         </table>
@@ -141,8 +141,8 @@ function resetList() {
               <th scope="row">{{s.text}}<small>Urutan {{s.order}}</small></th><td class="end">—</td>
             </tr>
             <tr v-if="!suggestions.length"><td colspan="2">
-              <div class="blank-data" role="status"><MessageSquareText :size="30"/>
-                {{promptSearch.trim()?'Saran prompt tidak ditemukan.':agents[agent].name+' belum punya saran prompt.'}}
+              <div class="blank-data" role="status"><SearchX v-if="promptSearch.trim()"/><MessageSquareText v-else/>
+                <strong>{{promptSearch.trim()?'Saran prompt tidak ditemukan.':agents[agent].name+' belum punya saran prompt.'}}</strong>
               </div>
             </td></tr>
           </tbody>

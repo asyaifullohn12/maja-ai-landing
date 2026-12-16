@@ -4,6 +4,7 @@
   --edge: #dfe7f1;
   --gap: 18px;
   --pad: 22px;
+  --panel-space:clamp(18px,1.7vw,26px);
   --muted: #50637c;
   background: #f5f8fd;
   min-height: 100dvh;
@@ -179,8 +180,8 @@
 .leader .ld-ask:hover { background:#edf6ff; }
 
 .ld-monitor .ld-panelhead { gap:18px; }
-.ld-filters { margin:18px 0; flex-wrap:wrap; }
-.ld-filters .ld-input { width:215px; }
+.ld-filters { margin:18px 0; flex-wrap:wrap; gap:14px; }
+.ld-filters .ld-input { width:215px; min-height:42px; font-size:.86rem; border-radius:10px; }
 .ld-filters .ld-input:first-child { width:290px; }
 .ld-filters .ld-input:has(select) { padding:0; }
 .ld-filters .ld-input:has(select) svg { position:absolute; pointer-events:none; }
@@ -190,11 +191,9 @@
 .leader .ld-input svg+select { padding-left:36px; }
 .ld-link { color:var(--blue); font-size:.82rem; font-weight:600; gap:4px; }
 .ld-link:hover { text-decoration:underline; text-underline-offset:4px; }
-.ld-hint, .ld-count, .ld-empty { color:var(--muted); font-size:.8rem; }
+.ld-hint, .ld-count { color:var(--muted); font-size:.8rem; }
 .ld-hint { padding-bottom:12px; }
 .ld-count { margin-top:16px; }
-.ld-empty { padding:28px; background:var(--pale); text-align:center; border-radius:8px; }
-.ld-empty button { display:inline-flex; }
 .ld-grid { border:1px solid var(--edge); border-radius:12px; overflow:auto; }
 .ld-grid table { border-collapse:separate; border-spacing:0; font-size:.84rem; color:var(--sub); min-width:0; }
 .ld-grid :is(th,td) { padding:12px 14px; font-weight:430; border-color:var(--edge); vertical-align:middle; }
