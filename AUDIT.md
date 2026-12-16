@@ -26,4 +26,4 @@ Logo PNG disalin dari situs resmi. Biru utama #0F55B5, biru pekat #0A3F94, warna
 
 ## Pembaruan 16 Desember 2026
 
-Kedua CTA kini membuka halaman internal. Pengujian di Chromium mencakup tujuh lebar layar dari 320 hingga 1440 piksel, pemuatan ulang, navigasi melalui menu seluler, dan tautan kembali ke beranda. Halaman Masuk menyediakan simulasi interaktif dengan akun contoh. Ajukan Akses menjelaskan proses pendaftaran melalui Dinas Kominfo daerah.
+Kedua CTA kini membuka halaman internal. Pengujian di Chromium mencakup tujuh lebar layar dari 320 hingga 1440 piksel, pemuatan ulang, navigasi melalui menu seluler, dan tautan kembali ke beranda. Halaman Masuk menampilkan antarmuka statis tanpa isian aktif atau pengiriman kredensial. Ajukan Akses menjelaskan proses pendaftaran melalui Dinas Kominfo daerah.

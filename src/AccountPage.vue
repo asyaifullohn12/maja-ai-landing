@@ -1,54 +1,12 @@
 <script setup>
-import { ref } from "vue";
-import {
-  ArrowLeft, ArrowUpRight, CircleCheck, Eye, EyeOff, LockKeyhole, Mail, PanelsTopLeft,
-} from "lucide-vue-next";
-import { login, access } from "./content";
+import { ArrowLeft, ArrowUpRight, EyeOff, LockKeyhole, Mail, Square } from "lucide-vue-next";
+import { login } from "./content";
 
 const props = defineProps({ isLogin: Boolean });
-const showHelp = ref(false);
-const visible = ref(false);
-const complete = ref(false);
-const feedback = ref("");
-const example = { email: "demo@example.com", password: "demo123" };
-const length = ref({ email: 0, password: 0 });
 
-// Only keep progress through the two example strings, never arbitrary credentials.
-function editExample(field, event) {
-  const input = event.target;
-  const sample = example[field];
-  const value = field === "email" ? input.value.toLowerCase() : input.value;
-  complete.value = false;
-  if (!sample.startsWith(value)) {
-    input.value = sample.slice(0, length.value[field]);
-    feedback.value = "Gunakan akun contoh di atas atau pilih Isi Otomatis.";
-    return;
-  }
-  length.value[field] = value.length;
-  input.value = value;
-  feedback.value = "";
-}
-
-function fillExample() {
-  length.value = { email: example.email.length, password: example.password.length };
-  feedback.value = "";
-  complete.value = false;
-  visible.value = false;
-}
-
-function simulate() {
-  if (length.value.email !== example.email.length || length.value.password !== example.password.length) {
-    feedback.value = "Lengkapi email dan password contoh untuk mencoba simulasi.";
-    return;
-  }
-  visible.value = false;
-  complete.value = true;
-  feedback.value = "Login contoh berhasil. Tidak ada data yang disimpan.";
-}
-
-document.title = props.isLogin ? "Simulasi Masuk · AI MAJA" : "Ajukan Akses · AI MAJA";
+document.title = props.isLogin ? "Login · AI MAJA" : "Ajukan Akses · AI MAJA";
 document.querySelector('meta[name="description"]').content = props.isLogin
-  ? "Simulasi login AI MAJA dengan akun contoh tanpa koneksi ke server autentikasi."
+  ? "Halaman masuk AI MAJA. Login belum aktif."
   : "Informasi pengajuan akses AI MAJA untuk OPD dan Pelaksana Layanan.";
 </script>
 
@@ -60,52 +18,21 @@ document.querySelector('meta[name="description"]').content = props.isLogin
       <a class="back-link" href="/"><ArrowLeft :size="18" />Kembali ke Beranda</a>
       <section class="sheet login-sheet" aria-labelledby="login-title">
         <img class="account-logo" src="/maja.png" alt="" width="56" height="56" />
-        <h1 id="login-title"><span class="access-sr">Simulasi Masuk </span>AI MAJA</h1>
+        <h1 id="login-title"><span class="access-sr">Login </span>AI MAJA</h1>
         <p class="tagline">Governance Intelligence</p>
 
-        <div class="preview-note" id="demo-info">
-          <strong>Simulasi Login</strong>
-          <button type="button" @click="fillExample">Isi Otomatis</button>
-          <span>Gunakan akun contoh. Jangan masukkan data pribadi.</span>
-          <span class="example">{{ example.email }} · {{ example.password }}</span>
-        </div>
-        <div class="sample" role="group" aria-label="Simulasi login" aria-describedby="demo-info">
-          <div class="sample-row">
-            <Mail :size="18" aria-hidden="true" />
-            <input type="text" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false"
-              aria-label="Email simulasi" placeholder="Email" aria-describedby="demo-info"
-              :value="example.email.slice(0, length.email)" @input="editExample('email', $event)"
-              @keydown.enter.prevent="$refs.demoPassword.focus()" />
-          </div>
-          <div class="sample-row">
-            <LockKeyhole :size="18" aria-hidden="true" />
-            <input ref="demoPassword" :type="visible ? 'text' : 'password'" autocomplete="new-password"
-              autocapitalize="none" spellcheck="false" aria-label="Password simulasi"
-              placeholder="Password" aria-describedby="demo-info" id="demo-password"
-              :value="example.password.slice(0, length.password)" @input="editExample('password', $event)"
-              @keydown.enter.prevent="simulate" />
-            <button class="eye" type="button" aria-controls="demo-password"
-              :aria-label="visible ? 'Sembunyikan password' : 'Tampilkan password'"
-              @mousedown.prevent @click="visible = !visible">
-              <component :is="visible ? Eye : EyeOff" :size="19" aria-hidden="true" />
-            </button>
+        <div class="login-fields" role="group" aria-label="Login belum aktif" aria-disabled="true">
+          <div class="login-row"><Mail :size="18" aria-hidden="true" />Email</div>
+          <div class="login-row">
+            <LockKeyhole :size="18" aria-hidden="true" />Password
+            <EyeOff class="eye" :size="19" aria-hidden="true" />
           </div>
           <div class="options">
-            <label><input type="checkbox" />Ingat perangkat ini</label>
-            <button type="button" :aria-expanded="showHelp" aria-controls="help"
-              @click="showHelp = !showHelp">Lupa sandi?</button>
+            <span><Square :size="16" aria-hidden="true" />Ingat perangkat ini</span>
+            <span>Lupa sandi?</span>
           </div>
-          <p v-show="showHelp" id="help">Password contoh adalah <strong>{{ example.password }}</strong>. Simulasi ini tidak menyimpan data perangkat.</p>
-          <button class="btn dark sample-login" type="button" @click="simulate">
-            <CircleCheck v-if="complete" :size="18" aria-hidden="true" />
-            {{ complete ? "Simulasi Berhasil" : "Coba Login" }}
-          </button>
-          <p role="status" class="feedback" :class="{ success: complete }">{{ feedback }}</p>
+          <button class="login-button" type="button" disabled title="Login belum aktif">Login</button>
         </div>
-        <a href="/#dashboard" class="demo-link">
-          <PanelsTopLeft :size="17" />Lihat Contoh Dashboard
-        </a>
-        <p class="access-link">Belum punya akun? <a :href="access">Ajukan Akses</a></p>
       </section>
     </template>
 
@@ -191,84 +118,49 @@ document.querySelector('meta[name="description"]').content = props.isLogin
 .login-sheet {
   min-width: 0;
   max-width: 438px;
-  padding: clamp(26px, 4vw, 38px) clamp(20px, 4vw, 36px) 26px;
+  padding: clamp(26px, 4vw, 38px) clamp(20px, 4vw, 36px);
 }
 .account-logo { display: block; margin: auto; object-fit: contain; }
 .login-sheet h1 { font-weight: 750; font-size: 2rem; margin: 10px 0 2px; }
 .tagline { font-size: .92rem; }
-.sample-row, .options, .options label, .demo-link {
+.login-fields { margin-top: 28px; }
+.login-row, .options, .options span {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.preview-note {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 3px 6px;
-  background: #fff5df;
-  color: #714302;
-  padding: 8px 14px 12px;
-  margin: 18px 0 16px;
-  border-radius: 12px;
-  font-size: .8rem;
-  line-height: 1.45;
-  text-align: left;
-}
-.preview-note span { grid-column: 1 / -1; text-wrap: pretty; }
-.preview-note .example { font-weight: 600; margin-top: 2px; }
-.preview-note button, .options button { background: transparent; padding: 0; min-height: 44px; }
-.preview-note button { min-height: 32px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.sample-row {
+.login-row {
   min-height: 50px;
+  padding: 0 15px;
   border-radius: 12px;
-  padding: 0 4px 0 14px;
   background: var(--pale);
-  border: 1px solid #bdcde0;
+  border: 1px solid var(--line);
   color: var(--sub);
-  margin-top: 12px;
-  transition: background .2s, border-color .2s, box-shadow .2s;
+  font-size: .9rem;
 }
-.sample-row:focus-within {
-  background: white;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px var(--tint);
-  color: var(--blue);
+.login-row + .login-row { margin-top: 14px; }
+.eye { margin-left: auto; }
+.options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 24px;
+  color: var(--sub);
+  font-size: .81rem;
 }
-.sample-row input {
-  width: 0;
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  height: 46px;
-  background: transparent;
-  font: inherit;
-  color: var(--ink);
+.options span { gap: 6px; }
+.options span:last-child { color: var(--deep); font-weight: 600; }
+.login-button {
+  width: 100%;
+  min-height: 48px;
+  background: #456488;
+  color: white;
+  border-radius: 40px;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: not-allowed;
 }
-.sample-row input::placeholder { color: var(--sub); font-size: .9rem; }
-.eye {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: transparent;
-}
-.eye:hover { color: var(--deep); background: var(--tint); }
-.options { justify-content: space-between; flex-wrap: wrap; gap: 0 8px; margin: 6px 0 10px; color: var(--sub); font-size: .81rem; }
-.options label { cursor: pointer; gap: 6px; min-height: 44px; }
-.options input { accent-color: var(--blue); margin: 0; width: 16px; height: 16px; }
-.options button, .demo-link, .access-link a { color: var(--deep); font-weight: 600; }
-#help, .feedback { text-align: left; font-size: .84rem; }
-#help { margin-bottom: 14px; }
-.sample-login { width: 100%; }
-.feedback:not(:empty) { margin-top: 12px; color: #a33222; }
-.feedback.success { color: #186446; }
-.demo-link { justify-content: center; margin: 10px 0 12px; min-height: 44px; font-size: .88rem; }
-.access-link { border-top: 1px solid var(--line); padding-top: 18px; font-size: .86rem; text-wrap: balance; }
-.access-link a { white-space: nowrap; }
-.preview a:hover, .options button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 520px) {
   .account-page { padding-inline: 16px; }
   .request-sheet { padding-inline: 18px; }

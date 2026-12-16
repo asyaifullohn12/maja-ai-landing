@@ -24,7 +24,7 @@ Unggah **isi dist/** ke direktori publik hosting statis. Untuk hosting yang memb
 
 ## Halaman akun
 
-- `/login` menampilkan simulasi lokal. Ketik akun contoh yang tercantum atau pilih Isi Otomatis, lalu pilih Coba Login. Ikon mata mengatur tampilan password. Tidak ada autentikasi, penyimpanan akun, atau pengiriman data formulir. Pengunjung dapat membuka contoh Dashboard di beranda.
+- `/login` menampilkan rancangan antarmuka statis. Kolom dan tombol belum aktif. Halaman ini tidak menerima, menyimpan, atau mengirim kredensial.
 - `/ajukan-akses` menjelaskan bahwa pendaftaran mandiri masih dalam pengembangan dan mengarahkan pengunjung untuk menghubungi Dinas Kominfo daerah.
 
 ## Mengubah konten
