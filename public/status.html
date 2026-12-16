@@ -22,9 +22,26 @@
     a:focus-visible{outline:3px solid #0f55b5;outline-offset:4px}
     [hidden]{display:none}
     @media(max-width:440px){nav{width:min(100%,280px)}a{width:100%}}
+    .art{display:none}
+    .art.visible{display:inline}
     @media(prefers-reduced-motion:no-preference){
-      .signal{animation:bob 3s ease-in-out infinite}
-      @keyframes bob{50%{transform:translateY(-5px)}}
+      .float{animation:bob 3.6s ease-in-out infinite}
+      .spin{animation:turn 32s linear infinite}
+      .reverse{animation:turn 17s linear infinite reverse}
+      .wrench{transform-origin:230px 94px;animation:adjust 4s ease-in-out infinite}
+      .search{animation:scan 5s ease-in-out infinite}
+      .flow{animation:trace 6s linear infinite}
+      .pulse,.wave{animation:glow 2.8s ease-in-out infinite}
+      .middle{animation-delay:.32s}
+      .outer{animation-delay:.64s}
+      .connect{animation:connect 3.6s ease-in-out infinite}
+      @keyframes bob{50%{transform:translateY(-7px)}}
+      @keyframes turn{to{transform:rotate(1turn)}}
+      @keyframes adjust{45%,55%{transform:rotate(8deg)}}
+      @keyframes scan{25%{transform:translate(-4px,-9px)}60%{transform:translate(4px,2px)}85%{transform:translate(-2px,5px)}}
+      @keyframes glow{0%,100%{opacity:.4}50%{opacity:1}}
+      @keyframes trace{to{stroke-dashoffset:-80}}
+      @keyframes connect{50%{transform:translateX(-8px)}}
       a{transition:background .2s,transform .2s}a:hover{transform:translateY(-2px)}
     }
   </style>
@@ -32,23 +49,92 @@
 <body>
 <main>
   <strong class="brand"><img src="/maja.png" width="36" height="36" alt="" onerror="this.hidden=true">AI MAJA</strong>
-  <svg class="scene" viewBox="0 0 300 192" fill="none" aria-hidden="true">
+  <svg class="scene" viewBox="0 0 320 204" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
     <defs>
-      <linearGradient id="side"><stop stop-color="#0c51b7"/><stop offset=".5" stop-color="#0a3f94"/><stop offset=".5" stop-color="#1765cb"/><stop offset="1" stop-color="#5299ea"/></linearGradient>
-      <linearGradient id="face" x2=".8" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#bddaff"/></linearGradient>
-      <g id="layer">
-        <path fill="url(#side)" d="M66 44v17q0 5 8 9l65 29q11 5 22 0l65-29q8-4 8-9V44Z"/>
-        <path fill="url(#face)" stroke="white" stroke-width="2" d="M74 37l65-29q11-5 22 0l65 29q16 7 0 14l-65 29q-11 5-22 0L74 51q-16-7 0-14Z"/>
-        <path stroke="#bdeaff" stroke-width="4" stroke-linecap="round" d="M85 65l16 7m10 4 .5.2"/>
+      <linearGradient id="blue" x2=".7" y2="1">
+        <stop stop-color="#58adff"/><stop offset=".52" stop-color="#216edb"/><stop offset="1" stop-color="#0a4097"/>
+      </linearGradient>
+      <linearGradient id="ice" x2=".7" y2="1">
+        <stop stop-color="white"/><stop offset=".48" stop-color="#f1f8ff"/><stop offset="1" stop-color="#b4d3fc"/>
+      </linearGradient>
+      <linearGradient id="side">
+        <stop stop-color="#1359bd"/><stop offset=".5" stop-color="#073780"/><stop offset=".5" stop-color="#1c65c7"/><stop offset="1" stop-color="#61adfa"/>
+      </linearGradient>
+      <radialGradient id="shadow"><stop stop-color="#1855a7" stop-opacity=".22"/><stop offset="1" stop-color="#1855a7" stop-opacity="0"/></radialGradient>
+      <path id="shine" d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9" fill="#569aee"/>
+      <g id="server">
+        <path fill="url(#side)" d="M81 44v17q0 5 8 9l65 29q11 5 22 0l65-29q8-4 8-9V44Z"/>
+        <path fill="url(#ice)" stroke="white" stroke-width="2" d="M89 37l65-29q11-5 22 0l65 29q16 7 0 14l-65 29q-11 5-22 0L89 51q-16-7 0-14Z"/>
+        <path stroke="#8ccaff" stroke-width="4" d="M100 65l16 7"/>
+        <circle class="pulse" cx="127" cy="77" r="2.7" fill="white"/>
+        <path stroke="#093d93" stroke-width="3" d="M212 68v7m7-10v7m7-10v7"/>
       </g>
+      <g id="gear">
+        <circle r="46" stroke="currentColor" stroke-width="24" stroke-dasharray="12 12.086" stroke-linecap="butt"/>
+        <circle r="47" fill="currentColor"/>
+        <circle r="37" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+        <circle r="21" fill="#e4efff" stroke="#0a439a" stroke-width="5"/>
+      </g>
+      <g id="plug">
+        <path stroke="#8cb7eb" stroke-width="9" d="M0 38h21q19 0 26 18l6 14q5 12 20 12h17"/>
+        <path stroke="#e0f2ff" stroke-width="2" d="M0 36h21q19 0 26 18l6 14q5 12 20 12h17"/>
+        <rect x="78" y="72" width="20" height="20" rx="5" fill="#1757aa"/>
+        <path d="M112 59v46a23 23 0 0 1 0-46" fill="url(#blue)"/>
+        <rect x="108" y="54" width="13" height="56" rx="6" fill="url(#ice)" stroke="#79a9e8"/>
+      </g>
+      <path id="four" transform="translate(-5 0)" d="M79 63L43 119H96M83 91V145"/>
     </defs>
-    <ellipse cx="150" cy="137" rx="139" ry="48" stroke="#96bce8" stroke-dasharray="4 6"/>
-    <ellipse cx="150" cy="144" rx="92" ry="32" fill="#174787" opacity=".09"/>
-    <use href="#layer" y="65"/><use href="#layer" y="29"/>
-    <g class="signal">
-      <circle cx="195" cy="48" r="41" fill="white" stroke="#daebff" stroke-width="4"/>
-      <g transform="translate(174 27) scale(1.75)" stroke="#0f55b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path id="symbol" d="M12 7v6m0 4h.01M12 2a10 10 0 1 0 .01 0Z"/>
+    <ellipse cx="160" cy="181" rx="121" ry="15" fill="url(#shadow)"/>
+    <use href="#shine" x="44" y="47"/><use href="#shine" transform="translate(275 137) scale(.7)"/>
+    <g class="art error">
+      <path d="M14 109h36l22 22h40m100-25h43l21-21h29" stroke="#8bb8ee" stroke-width="2" stroke-dasharray="4 6" class="flow"/>
+      <g transform="translate(-13 5)">
+        <use href="#server" y="68"/><use href="#server" y="34"/><use href="#server"/>
+      </g>
+      <g class="float">
+        <path d="M221 23q7-12 14 0l31 55q6 12-7 12h-62q-13 0-7-12Z" fill="#f78a42" stroke="white" stroke-width="5"/>
+        <path d="M228 43v18m0 12v.5" stroke="white" stroke-width="7"/>
+      </g>
+    </g>
+    <g class="art maintenance">
+      <g transform="translate(127 88) scale(1.18)" color="#2470d6">
+        <circle cy="5" r="47" fill="#0b438f"/>
+        <g class="spin"><use href="#gear"/></g>
+      </g>
+      <g transform="translate(219 45) scale(.63)" color="#85baff">
+        <g class="reverse"><use href="#gear"/></g>
+      </g>
+      <g class="wrench">
+        <path d="M203 99a32 32 0 0 1 39-37l-23 23 5 14 15 5 22-22a32 32 0 0 1-37 40l-53 53a16 16 0 0 1-23-23Z" fill="url(#ice)" stroke="#669bdf" stroke-width="3"/>
+        <path d="M174 149l33-33" stroke="#a4c7f6" stroke-width="6"/>
+        <circle cx="160" cy="163" r="6" fill="#377dd4"/>
+      </g>
+    </g>
+    <g class="art offline">
+      <g stroke="url(#blue)" stroke-width="13">
+        <path class="wave outer" d="M91 51q69-60 138 0"/>
+        <path class="wave middle" d="M114 73q46-40 92 0"/>
+        <path class="wave" d="M137 94q23-20 46 0"/>
+      </g>
+      <circle cx="160" cy="111" r="7" fill="#144eaa"/>
+      <g transform="translate(20 65)">
+        <g class="connect"><path d="M119 71h15m-15 22h15" stroke="#487fbe" stroke-width="7"/><use href="#plug"/></g>
+      </g>
+      <g transform="translate(300 65) scale(-1 1)"><g class="connect"><use href="#plug"/></g></g>
+      <path class="pulse" d="M167 132l-9 16h10l-8 15" stroke="#ef963b" stroke-width="4"/>
+    </g>
+    <g class="art missing">
+      <g stroke-width="20" stroke-linejoin="round">
+        <g stroke="#083b8c" transform="translate(0 5)"><use href="#four"/><use href="#four" x="191"/></g>
+        <g stroke="url(#blue)"><use href="#four"/><use href="#four" x="191"/></g>
+      </g>
+      <g class="search">
+        <path d="M184 131l29 38" stroke="#0b4398" stroke-width="16"/>
+        <path d="M190 137l22 29" stroke="url(#blue)" stroke-width="14"/>
+        <circle cx="159" cy="100" r="44" fill="url(#ice)" stroke="#164caa" stroke-width="13"/>
+        <circle cx="159" cy="98" r="44" stroke="url(#blue)" stroke-width="10"/>
+        <path d="M132 92q3-15 20-20" stroke="white" stroke-width="6"/>
+        <path d="M151 91c0-12 19-12 19 0 0 7-11 7-11 15m0 10v.1" stroke="#2165c1" stroke-width="6"/>
       </g>
     </g>
   </svg>
@@ -63,18 +149,16 @@
   const params = new URLSearchParams(location.search);
   const state = document.documentElement.dataset.state || params.get("state");
   const states = {
-    maintenance: ["AI MAJA sedang dalam pemeliharaan", "Kami sedang memperbarui layanan. Silakan kembali beberapa saat lagi.",
-      "M14 6l4 4 4-4a6 6 0 0 1-8 8l-7 7a2.83 2.83 0 0 1-4-4l7-7a6 6 0 0 1 8-8Z"],
-    offline: ["Koneksi terputus", "Periksa koneksi internet Anda, lalu coba muat kembali halaman ini.",
-      "M2 2l20 20M2 8a16 16 0 0 1 3-2m4-1a16 16 0 0 1 13 3M5 12a11 11 0 0 1 4-2m5 0a11 11 0 0 1 5 2M8 16a6 6 0 0 1 7-1M12 20h.01"],
-    "404": ["Halaman tidak ditemukan", "Alamat halaman mungkin salah atau sudah berubah. Kembali ke beranda untuk melanjutkan.",
-      "M10 3a7 7 0 1 0 .01 0M15 15l6 6M8 8l4 4m0-4-4 4"]
+    maintenance: ["AI MAJA sedang dalam pemeliharaan", "Kami sedang memperbarui layanan. Silakan kembali beberapa saat lagi."],
+    offline: ["Koneksi terputus", "Periksa koneksi internet Anda, lalu coba muat kembali halaman ini."],
+    "404": ["Halaman tidak ditemukan", "Alamat halaman mungkin salah atau sudah berubah. Kembali ke beranda untuk melanjutkan."]
   };
+  const scene = state === "404" ? "missing" : Object.hasOwn(states,state) ? state : "error";
+  document.querySelector(".art." + scene).classList.add("visible");
   if (Object.hasOwn(states,state)) {
-    const [title, message, icon] = states[state];
+    const [title, message] = states[state];
     document.querySelector("h1").textContent = title;
     document.querySelector("p").textContent = message;
-    document.getElementById("symbol").setAttribute("d",icon);
   }
   document.title = document.querySelector("h1").textContent + " · AI MAJA";
   const retry = document.getElementById("retry");
