@@ -48,6 +48,7 @@ async function verifySession() {
     }
   }
   if (response.status === 401) {
+    await response.text();
     clearSessionHint();
     return null;
   }

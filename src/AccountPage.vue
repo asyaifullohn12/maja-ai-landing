@@ -29,6 +29,7 @@ async function signIn() {
   visible.value = false;
   helpOpen.value = false;
   pending.value = true;
+  let navigating = false;
   try {
     // Keep unrelated credentials on the device. The server independently verifies the account.
     const address = email.value.trim().toLowerCase();
@@ -42,7 +43,9 @@ async function signIn() {
         body: JSON.stringify({ email: address, password: password.value, remember: remember.value }),
       });
       if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+        await response.json();
         location.replace("/dashboard");
+        navigating = true;
         return;
       }
       if (response.status >= 500) return window.showServiceError();
@@ -50,11 +53,15 @@ async function signIn() {
         : response.status === 429 ? retryMessage(response)
         : "Login belum tersedia. Silakan coba lagi nanti.";
     }
-  } catch {
-    window.showServiceError();
+  } catch (cause) {
+    if (cause.name === "TimeoutError" || cause.name === "AbortError") {
+      error.value = "Login belum terkonfirmasi. Periksa koneksi Anda dan coba lagi.";
+    } else {
+      return window.showServiceError();
+    }
   } finally {
     password.value = "";
-    pending.value = false;
+    if (!navigating) pending.value = false;
   }
   toast.value.show();
 }

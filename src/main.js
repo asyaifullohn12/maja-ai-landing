@@ -20,9 +20,7 @@ async function mountDashboard() {
   if (!session) return;
   Object.assign(profile, session.profile, { email: session.email });
   createApp(Overview).mount("#app");
-  requestAnimationFrame(() => {
-    loader.className = "leaving";
-  });
+  requestAnimationFrame(window.finishLoading);
   setTimeout(login, session.expires - Date.now());
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   document.addEventListener("visibilitychange", () => {
@@ -36,7 +34,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
-if (loader.classList.contains("active")) {
+if (/^\/(dashboard|pengaturan|riwayat|literasi|profil)\/?$/.test(location.pathname)) {
   mountDashboard().catch(window.showServiceError);
 } else if (!/^\/(login|ajukan-akses)?\/?$/.test(location.pathname)) {
   location.replace("/status.html?state=404");
@@ -46,4 +44,5 @@ if (loader.classList.contains("active")) {
     if (event.persisted) loader.className = "";
   });
   createApp(App).mount("#app");
+  window.finishLoading();
 }

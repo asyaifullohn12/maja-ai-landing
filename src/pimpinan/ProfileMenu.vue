@@ -35,6 +35,7 @@ async function logout() {
   try {
     const response = await sessionRequest({ method: "DELETE", headers: { "X-Maja": "demo" } });
     if (response.ok) {
+      await response.json();
       clearSessionHint();
       location.replace("/login");
       return;

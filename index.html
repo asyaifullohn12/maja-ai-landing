@@ -29,6 +29,7 @@
         opacity: 0; visibility: hidden;
       }
       #dashboard-loading.active { opacity: 1; visibility: visible; }
+      #dashboard-loading a { padding: 10px 18px; border-radius: 24px; color: white; background: #0a3f94; text-decoration: none; }
       #dashboard-loading strong { display: flex; align-items: center; gap: 10px; font: 700 23px Arial, sans-serif; }
       #dashboard-loading .track { width: min(208px, 70vw); height: 4px; border-radius: 4px; overflow: hidden; background: #d7e4f5; }
       #dashboard-loading .track::after { content: ""; display: block; width: 42%; height: 100%; background: #0f55b5; border-radius: inherit; }
@@ -46,13 +47,27 @@
       <strong><img src="/maja.png" width="42" height="42" alt="">AI MAJA</strong>
       <div class="track" aria-hidden="true"></div>
       <span>Memuat dashboard…</span>
+      <a href="" hidden>Muat ulang</a>
 
     </div>
     <script>
-      // Paint before Vue, the session request and the dashboard bundle are ready.
-      if (/^\/(dashboard|pengaturan|riwayat|literasi|profil)\/?$/.test(location.pathname)) {
-        document.getElementById("dashboard-loading").className = "active";
-      }
+      // Stay usable even when a script or stylesheet stalls before Vue starts.
+      const loadingScreen = document.getElementById("dashboard-loading");
+      const isPrivatePage = /^\/(dashboard|pengaturan|riwayat|literasi|profil)\/?$/.test(location.pathname);
+      if (isPrivatePage) loadingScreen.className = "active";
+      else loadingScreen.querySelector("span").textContent = "Memuat halaman…";
+      const showLoading = setTimeout(() => { loadingScreen.className = "active"; }, 650);
+      const showRetry = setTimeout(() => {
+        loadingScreen.querySelector("span").textContent = "Pemuatan lebih lama dari biasanya.";
+        loadingScreen.querySelector("a").hidden = false;
+      }, 12000);
+      window.finishLoading = () => {
+        clearTimeout(showLoading);
+        clearTimeout(showRetry);
+        loadingScreen.className = "leaving";
+        loadingScreen.querySelector("a").hidden = true;
+        loadingScreen.querySelector("span").textContent = "Memuat dashboard…";
+      };
     </script>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
